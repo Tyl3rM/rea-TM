@@ -1,0 +1,530 @@
+{
+  "scope": "Local research reports and helper scripts only; not a complete binary/evidence inventory or portability claim. Raw artifacts remain in ignored storage. Historical reports retain their original dates and limitations.",
+  "files": [
+    {
+      "local_path": ".cache/vehicle-tools/ANDROID_AUTO_RESEARCH.md",
+      "bytes": 2739,
+      "sha256": "06084870b018c384e68a98e08a1fc3f9d8ed562eb51249a3e0c96a603c7e660a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/RESEARCH_PLAN.md",
+      "bytes": 4231,
+      "sha256": "655d08f06e5f272fb4119680758d3114bbac2b1cdefb7e01ab62ba235fe0759c"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/dashcam/CAMERA_CATALOG.md",
+      "bytes": 3367,
+      "sha256": "46c0207f28c6ec048603ac1591218ca73905a011a8513a41a63ebeda204eaf25"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/dashcam/RESEARCH.md",
+      "bytes": 8976,
+      "sha256": "c1231523fde9e3f7e05a352f75f4db6cc8a4d0482e294e3a573732fdd4277591"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/README.md",
+      "bytes": 6502,
+      "sha256": "004536d86369fcb3a67cc786711655cd24e412cc7b186452a517241757aef1a1"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/VISION_RESEARCH.md",
+      "bytes": 5100,
+      "sha256": "1551f4e8b943a72de6f89578203b3399477f19cb0249f45b10267f158fa421c4"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/dashcam/FINDINGS.md",
+      "bytes": 14936,
+      "sha256": "a7d5c6a40ac5cf9f529be708cffcad3d6f15d2bffa966f0c5bf0d8cae0dbfef2"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/dashcam/TOOL_COVERAGE.md",
+      "bytes": 2568,
+      "sha256": "ce75f947f8b092006b1b53c4e2eb1182846ebe6237423076784d7516743fe281"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/dashcam/project-evidence.py",
+      "bytes": 910,
+      "sha256": "0eecc931fd5ad77e4274e72d1882f191ccfced74a14ba8683e2f7dd750221979"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/highway-radar/FINDINGS.md",
+      "bytes": 13259,
+      "sha256": "2c6410764901efdf50634ce1167e9f70013e9594438251f9e1be007532fd73ba"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/highway-radar/run_queries.py",
+      "bytes": 973,
+      "sha256": "f2a2edcc3da797b0807492cc24e4e36b6473cd4518756832529aa1d418f94ac1"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/obd/REPORT.md",
+      "bytes": 11801,
+      "sha256": "67fa8b19d397a01e8a5e58ff9363000832103f06b47f9e2d7458b6296a1e08dd"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/obd/VISION_ACCELERATION.md",
+      "bytes": 4659,
+      "sha256": "62ebe56ff10ad2b38cdd68820a12618b88a1251df78194f06dad6d6a8e4e0986"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/obd/gallery-readme.md",
+      "bytes": 7776,
+      "sha256": "d162025ec3d6838e242deca1f503f9448cf30db18a0f749af1b9c694efe720bc"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/shared/decode-resources.py",
+      "bytes": 1243,
+      "sha256": "f204e58d4cc3dc5141527d109253cf96499ee7fc5b435ca1367150bf06ff1c0f"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/shared/inspect-native.py",
+      "bytes": 888,
+      "sha256": "523e43704edf9262dc9932f209799ccf232bc2938e58bd51717e1a34de887921"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/shared/inspect-packages.py",
+      "bytes": 1187,
+      "sha256": "f2e382c0cc8aac2c9f521aa0f0bca7cf67a49f4ad319f86d33a0c63df83d7b42"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/shared/reindex.py",
+      "bytes": 4604,
+      "sha256": "0b1c2388de42b0e3a1e31a01a323474ef85e6317ffa693b693411e847bb4a8ef"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/wzsabre/REPORT.md",
+      "bytes": 3618,
+      "sha256": "375a98604d10077d3ac10dc32d63bbd2da43f6308588dd6af4d074423912b29a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/wzsabre/run-lifecycle.py",
+      "bytes": 1310,
+      "sha256": "e5912a65181b09072afec07554585980808b2b091398c04fb7f6c34d5eb744ac"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/deep-audit/wzsabre/run-static.py",
+      "bytes": 1216,
+      "sha256": "709b271869be04497aee6405c61880f53156e2546cd7708e46329c4e32c2b610"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/docs/assembly-stores.md",
+      "bytes": 12526,
+      "sha256": "2071ee376e141469a5a174b9b8cb26d48837c7ba5497a8f6318f7518c7682b49"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/NEXT_VALIDATION.md",
+      "bytes": 3252,
+      "sha256": "7a0c4b9588579612fed890a30f574ef5d61b16b3d256926b43294f5c3a5bb5c2"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/README.md",
+      "bytes": 5281,
+      "sha256": "73aff29b382086ce3951285fc2ead1766cc4b58053f1311ac5553bc972ec2abf"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/dashcam/FINDINGS.md",
+      "bytes": 10143,
+      "sha256": "367b12494810751da87635cd33b87739c93fd9bebcb26e4d5f41c9481c5e706f"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/dashcam/build-gap-transitions.py",
+      "bytes": 6150,
+      "sha256": "09a2ccb767f20cb5f618fb75bf153906548d712ebebc6bf224f5139d3b2e2c17"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/dashcam/dexdump-selected.py",
+      "bytes": 2134,
+      "sha256": "f6e4d4d0686b822c375b6495f9188ce775a465ff28a41d8725b548bbb88a5c7b"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/dashcam/dexdump-watchdog.py",
+      "bytes": 2046,
+      "sha256": "272c3180af98d874e30056482168d63403b5672399ccbe6705701a1531039f87"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/dashcam/project-evidence.py",
+      "bytes": 910,
+      "sha256": "0eecc931fd5ad77e4274e72d1882f191ccfced74a14ba8683e2f7dd750221979"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/highway-radar/FINDINGS.md",
+      "bytes": 10620,
+      "sha256": "37d9f05ab0ae885e911b03e4e16f4fbd62e826412246f448456d0151b055efa7"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/highway-radar/run_queries.py",
+      "bytes": 973,
+      "sha256": "f2a2edcc3da797b0807492cc24e4e36b6473cd4518756832529aa1d418f94ac1"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/REPORT.md",
+      "bytes": 7498,
+      "sha256": "d39c1946393ebc59c0af3dd5139b7b38f7f03c90b1265ceac168b7f3817e51ba"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-classes.py",
+      "bytes": 1082,
+      "sha256": "a9b0ff9e044dd0568186948628669bf5c22ea0ddc2f7a63d7cbd9d1290492f42"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-inventory.py",
+      "bytes": 1077,
+      "sha256": "d4832906d262b88b53df9430a30063fdf77d2f5806752d4d50ea118bc422f36f"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-methods-2.py",
+      "bytes": 1087,
+      "sha256": "7136e07c285d5c07be996f25595cb0cb71e3a4ce783cb53daffd42181f524ea2"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-methods-3.py",
+      "bytes": 1301,
+      "sha256": "19e589c1d9f34718609bd8dd6fc3a51f4a473196d1e014fb27703a0e2fa3bd55"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-methods-4.py",
+      "bytes": 1177,
+      "sha256": "290e2929da3929f66317c7d1112f4f757ae0c301af9764b0ed363c5cd03bc9e2"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-methods.py",
+      "bytes": 1101,
+      "sha256": "058ff71c6c21d731c6b5e664f2d98b9c73288d77baa1e9b84b3e019869c09689"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/run-service.py",
+      "bytes": 1044,
+      "sha256": "d2484dc8be6e1009c48aba7be5aa339c55880ef8ab723bc645b85dcaa0c3c919"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-android/write-report.py",
+      "bytes": 8399,
+      "sha256": "865c634846085c91dd63b9470bba45d8afb9f01b41c3df677623d8d27de6457c"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-windows/REPORT.md",
+      "bytes": 7566,
+      "sha256": "cb16419b5592b2e8bd3f8cb845e8540f3670710c2735ba13e6bad5bd44779813"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/nds-windows/inspect_boundary.py",
+      "bytes": 4822,
+      "sha256": "7c918e914674ad61d8a97913dde1bf96e914432dd4825870e8b25bac0b3a524b"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/shared/consolidate.py",
+      "bytes": 3042,
+      "sha256": "92359c30616153cdff9d5d83d92e93f3fb53ddc7c719ea6ea7bbcad0df67ce93"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/shared/reindex.py",
+      "bytes": 1757,
+      "sha256": "24ca23ee92765d033817093fdd4f2aa399876e54f2e9114c2afd391bddc98821"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/gap-closure/shared/verify.py",
+      "bytes": 2359,
+      "sha256": "675cadb9b1a401af8d7121bf9fe0586b00ad5fdffc1dbae0dd411a8b46b59e8a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/ADAPTER_EVALUATION.md",
+      "bytes": 5541,
+      "sha256": "3ff7e3d643e376f6a4af0b9eaac6fc686b685540582359f8c6109f34d136cb1a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/ANDROID_TRANSLATION.md",
+      "bytes": 7335,
+      "sha256": "02c2ca3b13ba0d79c021cab9d7d763e5de52205e45421662ac70db00bdd02904"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/README.md",
+      "bytes": 5148,
+      "sha256": "d9313d266dcb22f7b873e1eeb4bc8772d6a1a6625dc850f5042bf0c79ad8e8b7"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/build_adapter_matrix.py",
+      "bytes": 1931,
+      "sha256": "97656caa8a0bcad815e8a1f9c261952d3b8cc734a001fd2ee8a6f7a0f2fb558a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/build_catalog.py",
+      "bytes": 1492,
+      "sha256": "078556397b95b1f0aa1c65ad507ef0d9a7f4d847f8c2a668b272e0c58756a74d"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/static/REPORT.md",
+      "bytes": 7586,
+      "sha256": "06334ad401533eb27f5338059f709729e778cc9ad99e9331c40315ee3016d810"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/static/extract_contracts.py",
+      "bytes": 4285,
+      "sha256": "d8afec38cd7e444c7a802a637ac9f866471f5f4aca907da54d081bcce6388de3"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/static/write_report.py",
+      "bytes": 8844,
+      "sha256": "12e61cf445c8794a9d14e68e71571cc4dd1a01c2fff08cf76c0c4d9b1527e9ca"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/nissan-windows-priority/tasks.md",
+      "bytes": 2282,
+      "sha256": "92e96593106eebb3b68095a767419333e4b54870c8c007906b978bf2d8e0e009"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/product-concept/plan.md",
+      "bytes": 8531,
+      "sha256": "1534fae844223e5cab6db4e634a2ecd36f384fc13a74d6681bc030bb54d0d318"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/product-concept/spec.md",
+      "bytes": 11091,
+      "sha256": "61ad3aeb41f8f2fddc1f99e9890aec9fcd9394e859ec4a9586f191c7f072bf40"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/product-concept/tasks.md",
+      "bytes": 2513,
+      "sha256": "dbdec35e2c04eb56251a6e48c89497deb29ad8eeb0cef9087725033287406062"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/rogue-avm/HARNESS_RESEARCH.md",
+      "bytes": 7942,
+      "sha256": "0ee90a5364f7db82d1a3e1abab91e5d3b4d98208c9a027e4b88635f2d63a2aaa"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/ACTIVATION_UI.md",
+      "bytes": 1866,
+      "sha256": "0fdbad67c9067aaf438f45d08abe55365da68cec4ba4cb884cabe5897f7f52ae"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/README.md",
+      "bytes": 7227,
+      "sha256": "27b23df90ddc4d6eca221baf1d088492cf7097a19d7301a32d828a24a2c19ba6"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/authorization-test/ENDPOINT_FINDINGS.md",
+      "bytes": 1293,
+      "sha256": "c76e496afd637f4f49dfdf9fdc2c4fcc0cfa536c48cbc475fe06c88fd6a43b99"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/authorization-test/PLAN.md",
+      "bytes": 2982,
+      "sha256": "c68e55c490d5b842777d0e4eeec2f54bc6d3734f2fb9cbf3fe115fd7cca5c9ad"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/authorization-test/REPORT_TEMPLATE.md",
+      "bytes": 624,
+      "sha256": "5124c9c577ca17bb0eee0f616d598653fde791a766aefdae2441730328461692"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/demo/REPORT.md",
+      "bytes": 1471,
+      "sha256": "f94f4d5b1b2867c9bea6617fc2d7652881ef690fdd66b89d182a5455f247b58d"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/demo/run.py",
+      "bytes": 864,
+      "sha256": "c663fa161f1d4d2a86ebeff995fce8df15c2f5bb543195f36ed9ac3e078995a9"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/ADDITIONAL_REFERENCES.md",
+      "bytes": 2143,
+      "sha256": "334fcd114ee6f6ecac0b489ac6b7c2ac3a31fe4ae9733f588b4e7237f24a705c"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/BUNDLED_VS_DOWNLOADED.md",
+      "bytes": 3292,
+      "sha256": "4bff4b198c8b37ab7fe861bb3cd2525fbc551817973c48d4f2ebfe79988efdbe"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/HEX_FINDINGS.md",
+      "bytes": 3590,
+      "sha256": "71cf333e07ff5b49533148cb2cd59441fa884b9355f08d27bc12fb707169b8d8"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/PACKAGE_LOADING.md",
+      "bytes": 1867,
+      "sha256": "e0d812fd222a0b7c2ca2a4f9adf641f2cd07a3b83cfb74fa3c5323ef0f3eabcf"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/PATH_VERSION_DETAILS.md",
+      "bytes": 2592,
+      "sha256": "b123129fe3ffd8d3bc0012e1c8d0c0493a857e53d5503d950c737f9ea81d7bfb"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/REPORT.md",
+      "bytes": 7740,
+      "sha256": "18d85cae6253e3340cee603f516deea5ba1d76743bc2da6c5e6cfe65d37901f0"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/URL_RESOLUTION_CHAIN.md",
+      "bytes": 8482,
+      "sha256": "c741202ebb544d28aab709c22abd0e54c5f646f71477f53ba8c875f8951d7471"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/run.py",
+      "bytes": 1006,
+      "sha256": "17544af9ca0a5f2624f15a7fa2c13e834a73ada71d4f8b22f852a50dc0269729"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/diagnostics/write_report.py",
+      "bytes": 7525,
+      "sha256": "7e18f89b5320f67115b1708f647729c4d166149503d28bbc62ff86d28f5d55a5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/find_metadata_candidates.py",
+      "bytes": 1898,
+      "sha256": "04643dfe17d784e1cf0d8a3507e0544ef03ab7c5da677c4dcafbb664520822d2"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/historical/REPORT.md",
+      "bytes": 2869,
+      "sha256": "07cca5dc83d4a56f36cdf800c61ada05e24f6a29d86f1db34ffe5cf7bfeb1176"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/historical/run_inspection.py",
+      "bytes": 1364,
+      "sha256": "99ea7beec706cf752ca03b187e1543fde029c8c766f26e412784016b153892b5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/historical/run_resources.py",
+      "bytes": 875,
+      "sha256": "e3d94873919ea27444a30480c55e4929fef1a2b6492a59ae7571b004ec34fdb0"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/index_evidence.py",
+      "bytes": 1776,
+      "sha256": "7ddffe0a08c63ea2a66d08c8b6bcb7bdfc54a4441248f327b2c68c334b55ba52"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-11-16/parse_connector_log.py",
+      "bytes": 2032,
+      "sha256": "740666a9fab8991d3dbf53b67d1c8b41a9de263b76a8d90d75a8494d0d882b8d"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-11-16/snapshot.py",
+      "bytes": 550,
+      "sha256": "0c4e8b39262a96e71b014f31c609790927223679a71dcc28346226b162baf325"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/native/FINDINGS.md",
+      "bytes": 4642,
+      "sha256": "2af2095ba10a29454756134929d8ee88fbaebac1adca7874e89880b698e6da9e"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/native/build-report.py",
+      "bytes": 6052,
+      "sha256": "5bdf25074101559e7ca429ed942490185e7733bd8e545d6db4526eb002c418a5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/official-alternate/REPORT.md",
+      "bytes": 2016,
+      "sha256": "67255b465063eebf100366b702d915a81550439923159d8f96610fa9ba695b06"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/official-alternate/run_inspection.py",
+      "bytes": 1382,
+      "sha256": "b2bd45dd0a72baba3ebdadd39a4fd24a20b1f40cb734ec3f83ead9009b1ee141"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/official-alternate/run_resources.py",
+      "bytes": 893,
+      "sha256": "135befe8a359a573bedce665d19979d571816f5682029b85feb64a3db51bc9dc"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/run-baseline.py",
+      "bytes": 1453,
+      "sha256": "056f982c55474007d8ef1d0aab6c0435d5530e500a6b97729c0a66c33a2ac914"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/transport/REPORT.md",
+      "bytes": 6364,
+      "sha256": "8b80acd3e2c35529cc24cd58be16d7bd9e65503e1ff6195714605db530ee0797"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/transport/finalize.py",
+      "bytes": 7912,
+      "sha256": "82ec72201f83e21962ed3844ed7689d5c45ce6f1944acef619ea3a438aa277ce"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/transport/run.py",
+      "bytes": 1014,
+      "sha256": "79dc51919bf4ca8b0af0ff37d33003b69c5d1876a2f52de822c7f2b6faa44cac"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/NISSAN_ROGUE_COVERAGE.md",
+      "bytes": 4419,
+      "sha256": "2d406428b6fdbb990d38e45b5b5651962e95c45ba38ffabfdfe4a8384cd3a7b3"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/REPORT.md",
+      "bytes": 2280,
+      "sha256": "48490c160a8f52e281a47ea85bfaaa64303c5fc693a794ef06afaf5b2c967c4b"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/analyze.py",
+      "bytes": 1558,
+      "sha256": "af62d0d56774e5bc0befa8561214c8b5fd1a7bd84c514ac50f432e0f0baec0b4"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/analyze_nissan.py",
+      "bytes": 1564,
+      "sha256": "f2015dfdd4d5ab09146d8118ef771976f52bd6f6df3c3b5ce98b2c2f6481f22c"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/DATA_MAP.md",
+      "bytes": 4119,
+      "sha256": "caef79fc522c9b2d5b3fa8d409678d7a113f8814d11ef4bbcfd5ba4399c9fd23"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/FOLLOWUP.md",
+      "bytes": 6293,
+      "sha256": "9d07e65a041bea82dea62b79e134bd936e903eb255048fe4826594e30a69d3f6"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/REPORT.md",
+      "bytes": 8199,
+      "sha256": "096eeb878f20d8372732d0c6848215301d22a9d0dbc928c78c429e384cadc064"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/internal_id_maps.py",
+      "bytes": 3113,
+      "sha256": "21bfc4fc0d509d966ba85498859b7b67ea18f56f7fcf758af44edafaa3a886cf"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/menu-helper-report.md",
+      "bytes": 2784,
+      "sha256": "bd57ee575d1f5eaa91f2cc92572d787f55630e6b2df02f7a04da9491316d20e5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/menu-reader-report.md",
+      "bytes": 3509,
+      "sha256": "d78fb4656bec1bd19a3eb7fa3d399cd8dfc98e516282e79f8f7e46670a33d638"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/offline_hex.py",
+      "bytes": 5178,
+      "sha256": "296b072f0c8169afaebb864c1adeb42d63c36131c111a03660b42e308fd1c23a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/verify_protocol.py",
+      "bytes": 2704,
+      "sha256": "0853f628975ab4f7d1b316ecc292dfa1714f36a75a5b81e9fe7a1d8bca7fd8c4"
+    },
+    {
+      "local_path": ".cache/highway-radar/README.md",
+      "bytes": 18671,
+      "sha256": "6e8122624f8124571595b6a094e617abc2b0307791a684637c6040e7e29e18eb"
+    },
+    {
+      "local_path": ".cache/highway-radar/sabre-contract.md",
+      "bytes": 4370,
+      "sha256": "0bfca0ff66ca75fe4e0db800ee593dc9317cace98aef09368e684c1d766ea7e7"
+    },
+    {
+      "local_path": ".cache/highway-radar/settings-inventory.md",
+      "bytes": 52209,
+      "sha256": "1e6404cac3300eac146563791e4615f4c84f132fa7989f5997b0211a23e0f617"
+    }
+  ]
+}

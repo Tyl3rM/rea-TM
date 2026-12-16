@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { compareUnicodeCodePoints } from "../unicodeCodePointOrder.js";
 
 import { digestSchema } from "../digests.js";
 import { localPathStringSchema } from "../localPath.js";
@@ -257,7 +258,7 @@ export const parsePureDataPatch = (
   }
 
   const sortStrings = (values: Set<string>): string[] =>
-    [...values].sort((a, b) => a.localeCompare(b));
+    [...values].sort(compareUnicodeCodePoints);
 
   return {
     canvas_count: canvasCount,
@@ -269,7 +270,10 @@ export const parsePureDataPatch = (
     array_count: arrayCount,
     object_classes: [...classCounts.entries()]
       .map(([className, count]) => ({ class: className, count }))
-      .sort((a, b) => b.count - a.count || a.class.localeCompare(b.class)),
+      .sort(
+        (a, b) =>
+          b.count - a.count || compareUnicodeCodePoints(a.class, b.class),
+      ),
     receives: sortStrings(receives),
     sends: sortStrings(sends),
     declared_paths: sortStrings(declaredPaths),

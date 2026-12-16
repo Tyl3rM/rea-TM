@@ -1,4 +1,5 @@
 import { snapshotEnvironment } from "../process/snapshotEnvironment.js";
+import { HOST_PLATFORM } from "../platform/HostPlatform.js";
 import { parseConfig } from "../config/parseConfig.js";
 import type { DirectAnalysisDependencies } from "../application/DirectAnalysisDependencies.js";
 
@@ -16,21 +17,26 @@ type BoundOperation<Operation> = Operation extends (
     ) => Result
   : never;
 
+const createManagedBinarySession = async () => {
+  const binary = await import("./binary.js");
+  return binary.createManagedBinarySession();
+};
+
 /** Bind one-shot analysis and status commands to one caller-selected environment. */
 export const createDirectAnalysis = (
   selectedEnvironment: Readonly<Record<string, string | undefined>>,
 ) => {
-  const environment = snapshotEnvironment(selectedEnvironment);
+  const environment = snapshotEnvironment(
+    selectedEnvironment,
+    HOST_PLATFORM.platform,
+  );
   const dependencies: DirectAnalysisDependencies = {
     readConfiguration: () => parseConfig(environment),
     createBinarySession: async (config, logger) => {
       const { createBinarySession } = await import("./binary.js");
       return createBinarySession(config, logger, environment);
     },
-    createManagedBinarySession: async () => {
-      const { createManagedBinarySession } = await import("./binary.js");
-      return createManagedBinarySession();
-    },
+    createManagedBinarySession,
     createNativeDispatchBinarySession: async (config, logger) => {
       const { createNativeDispatchBinarySession } = await import("./binary.js");
       return createNativeDispatchBinarySession(config, logger, environment);
@@ -40,10 +46,28 @@ export const createDirectAnalysis = (
       return createNativeBinarySession(environment);
     },
     createArtifactBinarySession: async () => {
-      const { createArtifactBinarySession } = await import("./binary.js");
+      const { createArtifactBinarySession } =
+        await import("./artifactSession.js");
       return createArtifactBinarySession(environment);
     },
+    inspectArtifactDirectory: async (path, parameters, options, retained) => {
+      const { createArtifactPathInspection } =
+        await import("./artifactSession.js");
+      return createArtifactPathInspection(environment).inspectArtifactDirectory(
+        path,
+        parameters,
+        options,
+        retained,
+      );
+    },
   };
+  return bindDirectAnalysis(dependencies);
+};
+
+/** Bind one-shot analysis and status commands to the given session owners. */
+export const bindDirectAnalysis = (
+  dependencies: DirectAnalysisDependencies,
+) => {
   const runDirectAnalysis: BoundOperation<
     DirectAnalysisRuntime["runDirectAnalysis"]
   > = async (...args) => {
@@ -58,6 +82,13 @@ export const createDirectAnalysis = (
       await import("../application/DirectAnalysis.js");
     return runProviderAnalysis(dependencies, ...args);
   };
+  const runManagedProviderEvidence: BoundOperation<
+    DirectAnalysisRuntime["runManagedProviderEvidence"]
+  > = async (...args) => {
+    const { runManagedProviderEvidence } =
+      await import("../application/DirectAnalysis.js");
+    return runManagedProviderEvidence(dependencies, ...args);
+  };
   const runSessionStatus: BoundOperation<
     DirectAnalysisStatusRuntime["runSessionStatus"]
   > = async (...args) => {
@@ -68,12 +99,13 @@ export const createDirectAnalysis = (
   return {
     runDirectAnalysis,
     runProviderAnalysis,
+    runManagedProviderEvidence,
     runSessionStatus,
   };
 };
 
 /** Bound operations used by CLI command registration. */
-export type DirectAnalysis = ReturnType<typeof createDirectAnalysis>;
+export type DirectAnalysis = ReturnType<typeof bindDirectAnalysis>;
 
 /** Execute managed metadata without configuration or native provider candidates. */
 export const runManagedProviderExecution: BoundOperation<
@@ -81,13 +113,5 @@ export const runManagedProviderExecution: BoundOperation<
 > = async (...args) => {
   const { runManagedProviderExecution } =
     await import("../application/DirectAnalysis.js");
-  return runManagedProviderExecution(
-    {
-      createManagedBinarySession: async () => {
-        const { createManagedBinarySession } = await import("./binary.js");
-        return createManagedBinarySession();
-      },
-    },
-    ...args,
-  );
+  return runManagedProviderExecution({ createManagedBinarySession }, ...args);
 };

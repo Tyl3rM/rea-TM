@@ -1,7 +1,10 @@
 import { z } from "zod";
 
+import { errorMessage } from "../../kernel/errorMessage.js";
+import { BinaryReader } from "../binaryContainer.js";
 import { digestSchema } from "../digests.js";
 import { localPathStringSchema } from "../localPath.js";
+import { ParseFailureError } from "../parseFailure.js";
 
 /**
  * Read-only parser for the Rive runtime format (`.riv`). Rive serializes a
@@ -200,22 +203,32 @@ export const inspectRiveFileInputSchema = z.strictObject({
 
 export type InspectRiveFileInput = z.infer<typeof inspectRiveFileInputSchema>;
 
-class RiveParseError extends Error {}
+const riveParseError = (
+  detail: string,
+  offset?: number,
+): ParseFailureError<"malformed"> =>
+  new ParseFailureError({
+    kind: "malformed",
+    format: "rive",
+    detail,
+    ...(offset === undefined ? {} : { offset }),
+  });
 
 /** Cursor over the file bytes; every read is bounded by the buffer length. */
 class ByteReader {
   offset = 0;
-  private readonly view: DataView;
+  private readonly binary: BinaryReader;
   constructor(private readonly bytes: Uint8Array) {
-    this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    this.binary = BinaryReader.fromView(bytes, true, "rive");
   }
   get done(): boolean {
     return this.offset >= this.bytes.length;
   }
   private require(count: number): void {
     if (this.offset + count > this.bytes.length)
-      throw new RiveParseError(
+      throw riveParseError(
         `read of ${count} byte(s) past end at offset ${this.offset}`,
+        this.offset,
       );
   }
   /** LEB128 unsigned varint, accumulated so values beyond 32 bits stay exact. */
@@ -224,23 +237,23 @@ class ByteReader {
     let shift = 0;
     for (;;) {
       this.require(1);
-      const byte = this.view.getUint8(this.offset);
+      const byte = this.binary.u8(this.offset);
       this.offset += 1;
       result += (byte & 0x7f) * 2 ** shift;
       if ((byte & 0x80) === 0) return result;
       shift += 7;
-      if (shift > 63) throw new RiveParseError("varint exceeds 64 bits");
+      if (shift > 63) throw riveParseError("varint exceeds 64 bits", this.offset);
     }
   }
   u32(): number {
     this.require(4);
-    const value = this.view.getUint32(this.offset, true);
+    const value = this.binary.u32(this.offset);
     this.offset += 4;
     return value;
   }
   f32(): number {
     this.require(4);
-    const value = this.view.getFloat32(this.offset, true);
+    const value = this.binary.f32(this.offset);
     this.offset += 4;
     return value;
   }
@@ -301,7 +314,7 @@ export const parseRiveRuntime = (
     bytes.length < 4 ||
     RIVE_MAGIC.some((byte, index) => bytes[index] !== byte)
   )
-    throw new RiveParseError("not a RIVE runtime file (bad magic)");
+    throw riveParseError("not a RIVE runtime file (bad magic)", 0);
   const reader = new ByteReader(bytes);
   reader.offset = 4;
   const major = reader.varuint();
@@ -315,7 +328,7 @@ export const parseRiveRuntime = (
     if (key === 0) break;
     keys.push(key);
     if (keys.length > 100_000)
-      throw new RiveParseError("table of contents is implausibly large");
+      throw riveParseError("table of contents is implausibly large", reader.offset);
   }
   // Backing types are 2 bits per key. Each 32-bit word carries four keys in
   // its low byte (the runtime reads a fresh word after every fourth key);
@@ -354,8 +367,9 @@ export const parseRiveRuntime = (
         if (propKey === 0) break;
         const ft = backingOf(propKey);
         if (ft === undefined)
-          throw new RiveParseError(
+          throw riveParseError(
             `unknown property key ${propKey} in type ${typeKey} at offset ${start}`,
+            start,
           );
         if (ft === BACKING_UINT) props.set(propKey, reader.varuint());
         else if (ft === BACKING_STRING)
@@ -365,7 +379,7 @@ export const parseRiveRuntime = (
       }
     } catch (cause: unknown) {
       limitations.push(
-        `Object stream parsing stopped at byte ${start} of ${bytes.length}; earlier objects are complete. Reason: ${cause instanceof Error ? cause.message : String(cause)}`,
+        `Object stream parsing stopped at byte ${start} of ${bytes.length}; earlier objects are complete. Reason: ${errorMessage(cause)}`,
       );
       break;
     }

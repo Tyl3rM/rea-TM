@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { isRecord } from "../../kernel/isRecord.js";
+import { boundedList } from "../boundedList.js";
+import { compareUnicodeCodePoints } from "../unicodeCodePointOrder.js";
 
 import { digestSchema } from "../digests.js";
 import { localPathStringSchema } from "../localPath.js";
@@ -100,9 +103,7 @@ const asString = (value: unknown): string | null =>
   typeof value === "string" && value.length > 0 ? value : null;
 
 const asRecord = (value: unknown): Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+  isRecord(value) ? value : {};
 
 const asArray = (value: unknown): unknown[] =>
   Array.isArray(value) ? value : [];
@@ -143,14 +144,13 @@ export const projectCoreMlMetadata = (parsed: unknown): CoreMlReport => {
     .filter((name): name is string => name !== null);
 
   const classLabelsRaw = asArray(model.classLabels);
-  const classLabels = classLabelsRaw
-    .slice(0, MAX_CLASS_LABELS)
-    .map((label) =>
-      typeof label === "number" || typeof label === "string"
-        ? label
-        : String(label),
-    );
-  if (classLabelsRaw.length > MAX_CLASS_LABELS)
+  const boundedClassLabels = boundedList(classLabelsRaw, MAX_CLASS_LABELS);
+  const classLabels = boundedClassLabels.items.map((label) =>
+    typeof label === "number" || typeof label === "string"
+      ? label
+      : String(label),
+  );
+  if (boundedClassLabels.omitted > 0)
     limitations.push(
       `Model declares ${classLabelsRaw.length} class labels; the first ${MAX_CLASS_LABELS} are listed.`,
     );
@@ -159,7 +159,7 @@ export const projectCoreMlMetadata = (parsed: unknown): CoreMlReport => {
   const operationHistogram = Object.entries(histogram)
     .filter(([, count]) => typeof count === "number")
     .map(([op, count]) => ({ op, count: count as number }))
-    .sort((a, b) => b.count - a.count || a.op.localeCompare(b.op));
+    .sort((a, b) => b.count - a.count || compareUnicodeCodePoints(a.op, b.op));
 
   const udm = asRecord(model.userDefinedMetadata);
   const userDefinedMetadata = Object.entries(udm).map(([key, value]) => {
@@ -167,6 +167,7 @@ export const projectCoreMlMetadata = (parsed: unknown): CoreMlReport => {
     const truncated = text.length > MAX_METADATA_VALUE_CHARS;
     return {
       key,
+      // sample-cap: value truncation is explicitly marked via the `truncated` boolean on this record.
       value: truncated ? text.slice(0, MAX_METADATA_VALUE_CHARS) : text,
       truncated,
     };

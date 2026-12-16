@@ -202,25 +202,25 @@ const deriveProcessCandidate = (
   }
   const { record: evidence, capture } = parsed.value;
   const observedCases: ReconstructionObligation["observed_cases"] = [
-    {
-      kind: capture.exit.code === 0 ? "positive" : "negative",
-      evidence_id: evidence.evidence_id,
-      location: "/normalized_result/exit",
-    },
+    ...(capture.exit.reason !== "exited" ||
+    (capture.exit.signal !== null && capture.exit.signal !== 0) ||
+    capture.exit.code === null
+      ? []
+      : [
+          {
+            kind:
+              capture.exit.code === 0
+                ? ("positive" as const)
+                : ("negative" as const),
+            evidence_id: evidence.evidence_id,
+            location: "/normalized_result/exit",
+          },
+        ]),
     {
       kind: "teardown",
       evidence_id: evidence.evidence_id,
       location: "/normalized_result/settlement",
     },
-    ...(capture.exit.signal !== null || capture.exit.reason !== "exited"
-      ? [
-          {
-            kind: "cancellation" as const,
-            evidence_id: evidence.evidence_id,
-            location: "/normalized_result/exit",
-          },
-        ]
-      : []),
   ];
   if (capture.manifest.executable_sha256 === null) {
     limitations.add(
@@ -416,21 +416,19 @@ const addCandidate = (
     candidates.set(candidate.obligation_id, candidate);
     return;
   }
+  const authority_references = uniqueSortedBy(
+    [...current.authority_references, ...candidate.authority_references],
+    (reference) =>
+      `${reference.evidence_id}:${reference.state}:${reference.location}`,
+  );
   candidates.set(candidate.obligation_id, {
     ...current,
-    authority_references: uniqueSortedBy(
-      [...current.authority_references, ...candidate.authority_references],
-      (reference) =>
-        `${reference.evidence_id}:${reference.state}:${reference.location}`,
-    ),
+    authority_references,
     observed_cases: uniqueSortedBy(
       [...current.observed_cases, ...candidate.observed_cases],
       (item) => `${item.kind}:${item.evidence_id}:${item.location}`,
     ),
-    source_state: sourceState([
-      ...current.authority_references,
-      ...candidate.authority_references,
-    ]),
+    source_state: sourceState(authority_references),
     residual_unknown_ids: uniqueSorted([
       ...current.residual_unknown_ids,
       ...candidate.residual_unknown_ids,

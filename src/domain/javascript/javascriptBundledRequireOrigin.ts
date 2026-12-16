@@ -11,14 +11,12 @@ import {
 } from "./javascriptAstValues.js";
 import { collectJavaScriptIdentityWritesSteps } from "./javascriptElectronMemberWrites.js";
 import { semanticBindingAtRead } from "./javascriptSemanticMutationInitializers.js";
-import { SEMANTIC_ALIAS_SELECTION_LIMIT } from "./javascriptSemanticResourceLimits.js";
 import { createSemanticModuleInterop } from "./javascriptModuleInterop.js";
-import {
-  semanticRequireOriginCandidate,
-  type JavaScriptRequireOrigin,
-} from "./javascriptSemanticRequireOrigin.js";
+import { semanticRequireOriginCandidate } from "./javascriptSemanticRequireOrigin.js";
+import type { JavaScriptRequireOrigin } from "./javascriptSemanticRequireOriginSlot.js";
 import type { JavaScriptModuleOrigin } from "./javascriptSemanticIr.js";
 import {
+  identifierBindingId,
   resolveSemanticBindingState,
   semanticResolutionBlocked,
   type JavaScriptSemanticAnalysisState,
@@ -32,6 +30,7 @@ import {
   completeSemanticSteps,
   traverseJavaScriptValueAst,
 } from "./javascriptSemanticTraversal.js";
+import { semanticConsumerMemo } from "./javascriptSemanticConsumer.js";
 
 /** A standalone Webpack bootstrap uses the module, exports, loader convention. */
 const BOOTSTRAP_RUNTIME = "webpack-bootstrap";
@@ -46,10 +45,8 @@ interface BootstrapExternals {
   readonly externals: ReadonlyMap<string, JavaScriptModuleOrigin | null>;
 }
 
-const proofs = new WeakMap<
-  JavaScriptSemanticAnalysisState,
-  WeakMap<t.CallExpression, BootstrapExternals | null>
->();
+const proofs =
+  semanticConsumerMemo<WeakMap<t.CallExpression, BootstrapExternals | null>>();
 
 /**
  * Recover a literal require reached through a proven Webpack bootstrap.
@@ -114,9 +111,7 @@ export const semanticBundledRequireOriginCandidate = (
       nested.origin.importedPath.length === 0 &&
       t.isIdentifier(nestedCallee) &&
       loaderBindingId !== undefined &&
-      loaderBindingId ===
-        resolveSemanticBindingState(state, nestedCallee, nestedCallee.name)
-          ?.bindingId &&
+      loaderBindingId === identifierBindingId(state, nestedCallee) &&
       proof?.loaderBindingIds.has(loaderBindingId) === true &&
       proof.interopGetterBindingIds.has(loaderBindingId)
     )
@@ -187,8 +182,8 @@ const canonicalWebpackInteropBindings = (
       const node = pending.pop();
       if (node === undefined || seen.has(node)) continue;
       seen.add(node);
-      if (seen.size > SEMANTIC_ALIAS_SELECTION_LIMIT) {
-        state.valueResourceLimits.add("alias-selections");
+      if (seen.size > state.precision.alias_selections) {
+        state.observations.valueResourceLimits.add("alias-selections");
         return true;
       }
       const binding = resolveSemanticBindingState(state, node, node.name);
@@ -298,10 +293,7 @@ const isInstalledBeforeEntryDispatch = (
           t.isCallExpression(node) &&
           t.isIdentifier(node.callee) &&
           ancestors().every((ancestor) => !t.isFunction(ancestor)) &&
-          loaderBindingIds.has(
-            resolveSemanticBindingState(state, node.callee, node.callee.name)
-              ?.bindingId ?? "",
-          )
+          loaderBindingIds.has(identifierBindingId(state, node.callee) ?? "")
         )
           entryIndex = index;
       },
@@ -333,8 +325,7 @@ const sameBinding = (
   bindingId: string,
   state: JavaScriptSemanticAnalysisState,
 ): boolean =>
-  t.isIdentifier(node) &&
-  resolveSemanticBindingState(state, node, node.name)?.bindingId === bindingId;
+  t.isIdentifier(node) && identifierBindingId(state, node) === bindingId;
 
 const getterReturnsDefault = (
   node: t.Node,
@@ -398,11 +389,7 @@ const proveBootstrapExternals = (
     const bindingId =
       loaderParameter === undefined
         ? undefined
-        : resolveSemanticBindingState(
-            state,
-            loaderParameter,
-            loaderParameter.name,
-          )?.bindingId;
+        : identifierBindingId(state, loaderParameter);
     if (
       bindingId !== undefined &&
       singleDefinition(state, bindingId, "parameter")

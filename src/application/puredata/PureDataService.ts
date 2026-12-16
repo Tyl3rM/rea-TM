@@ -1,11 +1,11 @@
 import { isAbsolute } from "node:path";
-import type { ExecutionOptions } from "../AnalysisProvider.js";
-import type { PureDataPort } from "./PureDataPort.js";
+import type { ExecutionOptions } from "../../ports/AnalysisProvider.js";
+import type { PureDataPort } from "../../ports/puredata/PureDataPort.js";
 import type { AnalysisError } from "../../domain/analysisErrorBase.js";
 import {
-  AnalysisCancelledError,
   AnalysisInputError,
   AnalysisOutputError,
+  cancelledBy,
 } from "../../domain/analysisErrorCore.js";
 import { createEvidence, type Evidence } from "../../domain/evidence.js";
 import {
@@ -32,9 +32,7 @@ export class PureDataService {
     options?: ExecutionOptions,
   ): Promise<Result<Evidence, AnalysisError>> {
     if (options?.signal?.aborted)
-      return err(
-        new AnalysisCancelledError(OPERATION, { cause: options.signal.reason }),
-      );
+      return err(cancelledBy(OPERATION, options.signal));
     const input = inspectPureDataInputSchema.safeParse(rawInput);
     if (!input.success)
       return err(

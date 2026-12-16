@@ -62,3 +62,5 @@ All 376 address-table rows fit a potential shifted CAN-controller representation
 ## Reader compatibility
 
 The app targets qualifying general-purpose readers, not only the MX. See [adapter compatibility](adapter-compatibility.md) for the vehicle/transaction/backend boundaries and per-function evidence requirements. The MX is the current test unit; its temporary [identity probe](tools/mx-identity-probe/README.md) is separate from the future app's device-selection policy.
+
+The fixture now includes a phone-to-laptop messaging screen, **Car Debug Companion**, for parked testing. Physical two-way messages and retained delivery status were verified on the Pixel. A user-initiated identity test also completed successfully: the MX reported `OBDLink MX BT r2.2` and `STN1151 v4.3.8`. This verifies the adapter connection and identity replies, not Nissan ECU compatibility.

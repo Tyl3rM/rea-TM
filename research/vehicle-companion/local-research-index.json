@@ -585,6 +585,11 @@
       "local_path": ".cache/vehicle-tools/mx-identity-probe/companion-validation/summary.json",
       "bytes": 1278,
       "sha256": "e01bcac369e81c462ec74d9a559aba55841ed0a28e4d22cf73a765e81a9d8a5b"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/mx-identity-probe/attempt-5-summary.json",
+      "bytes": 848,
+      "sha256": "1554ddc14de75aa585c594c371201fa6c2797e3504b8aa5aee42d84c5fc145d7"
     }
   ]
 }

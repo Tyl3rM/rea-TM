@@ -36,4 +36,6 @@ The capability record should retain reader model, hardware and firmware replies,
 
 The Nissan request/reply decoders are offline. Address conversion remains a hypothesis. No generic enhanced-diagnostic sender is validated yet. The identity probe under `tools/mx-identity-probe/` is a temporary fixture restricted to the user's selected paired MX and five adapter-local queries; its device-name restriction is not the future app compatibility policy.
 
+On 2026-12-15, a physical Pixel-to-MX secure RFCOMM session completed all five fixed identity queries. The reader reported `OBDLink MX BT r2.2`, `STN1151 v4.3.8 [2018.07.10]` and manufacturer `ScanTool.net LLC`. These observations qualify its serial identity path only; no ECU requests or per-function transport tests were performed. The local transcript and hashes are recorded in `.cache/vehicle-tools/mx-identity-probe/attempt-5-summary.json`.
+
 The official [MX specification](https://www.obdlink.com/mxbt/) and [OBDLink family programming manual](https://www.scantool.net/scantool/downloads/682/obdlink_frpm_f.pdf) document one backend's features. Other readers require their own evidence; these sources do not prove cross-reader compatibility.

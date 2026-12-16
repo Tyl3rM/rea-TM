@@ -1,4 +1,4 @@
-"""Offline candidate decoder for outbound ThinkDiag 27 01 / 64 00 or 64 04.
+"""Offline candidate decoders for selected ThinkDiag request and reply records.
 
 No transport, vehicle, network or device access. This recognizes a fixed-stride
 layout shared by saved log entries and static CanSendAndRecv packing; the actual
@@ -87,5 +87,70 @@ def decode_outbound_candidate(payload: bytes) -> dict:
             'Address values remain internal storage candidates, not validated CAN IDs.',
             'Diagnostic candidates do not establish vehicle applicability or permission to replay.',
             'No response matching, ISO-TP reassembly, MX setup or transmission is implemented.',
+        ],
+    }
+
+
+def decode_inbound_candidate(payload: bytes) -> dict:
+    """Decode an observed 67 01 00 00 connector reply, entirely offline.
+
+    This candidate layout was observed in the saved Nissan session. It includes
+    short padded data or an already contiguous long body; it is NOT a raw-CAN
+    ISO-TP reassembler. Caller must validate the outer frame and inbound direction.
+    Other 67 01 status/command responses are intentionally not interpreted here.
+    """
+    if not isinstance(payload, bytes) or len(payload) < 12:
+        raise ValueError('a complete inbound candidate byte payload is required')
+    if payload[:4] != bytes.fromhex('67 01 00 00') or payload[5:7] != b'\x55\xaa':
+        raise ValueError('unsupported inbound connector reply layout')
+    marker = payload[7:9]
+    if marker == bytes.fromhex('0B 08'):
+        width = 2
+    elif marker == bytes.fromhex('0D 88'):
+        width = 4
+    else:
+        raise ValueError('unsupported response address-storage marker')
+    reported_count = payload[4]
+    address = payload[9:9 + width]
+    data = payload[9 + width:]
+    if len(address) != width or not data:
+        raise ValueError('truncated address or data')
+    if data[0] >> 4 == 0:
+        length = data[0]
+        if not 1 <= length <= 7 or len(data) != 8 or reported_count != 1:
+            raise ValueError('inconsistent short padded response')
+        diagnostic = data[1:1 + length]
+        trailing = data[1 + length:]
+        kind = 'short-padded-diagnostic-candidate'
+    elif data[0] >> 4 == 1:
+        if len(data) < 2:
+            raise ValueError('truncated long length')
+        length = ((data[0] & 15) << 8) | data[1]
+        if length < 8 or len(data) != length + 2:
+            raise ValueError('long response must contain exactly its declared contiguous body')
+        expected_count = 1 + (length - 6 + 6) // 7
+        if reported_count != expected_count:
+            raise ValueError('long response count differs from observed segmentation shape')
+        diagnostic, trailing = data[2:], b''
+        kind = 'contiguous-long-diagnostic-candidate'
+    else:
+        raise ValueError('unsupported response data prefix')
+    return {
+        'status': 'candidate-layout-decoded',
+        'layout': kind,
+        'reported_frame_count': reported_count,
+        'address_storage_hex': address.hex(' ').upper(),
+        'address_big_endian_candidate': int.from_bytes(address, 'big'),
+        'address_little_endian_candidate': int.from_bytes(address, 'little'),
+        'can_arbitration_id': None,
+        'data_hex': data.hex(' ').upper(),
+        'diagnostic_length': length,
+        'diagnostic_candidate_hex': diagnostic.hex(' ').upper(),
+        'trailing_storage_hex': trailing.hex(' ').upper(),
+        'limits': [
+            'Observed app-log layout; native receive producer is not fully traced.',
+            'Long bodies are contiguous in this log; no raw bus reassembly was performed.',
+            'Address storage is not a validated CAN arbitration ID.',
+            'No request pairing, DTC meaning, MX configuration or transmission is inferred.',
         ],
     }

@@ -52,3 +52,9 @@ python3 -m unittest discover -s research/vehicle-companion/tools -p test_nissan_
 The latest saved snapshot contains **2,932 valid outer frames**. All **656** matching nested outbound entries decoded, yielding **171** distinct address/data pairs. Counts include repeated app-log entries and are not unique on-wire requests. Actual CAN arbitration IDs, reply association, isolated operation boundaries and MX compatibility remain unresolved. The file was copied after Health Report and selected module reads while the app session remained open; it is a bounded snapshot, not proof of a finalized or complete wire capture.
 
 The refreshed REA 7.0.0 / JADX 0.8.0 provider successfully recovered `OrderMontage.smartBox2701`. Its command word is a caller argument; the method does not hardcode `27 01`. Local evidence is indexed under `.cache/vehicle-tools/thinkdiag/live-2026-12-15/`, including `PROTOCOL_PROGRESS.md`, `STATIC_TRANSPORT_CORRELATION.md`, `FINAL_SNAPSHOT_DELTA.md` and `smartbox2701-rea7-verified.json`.
+
+## Reply decoding and address hypotheses
+
+The offline module also decodes selected inbound `67 01 00 00` records, preserving raw addresses, short-message padding and already contiguous long bodies. Eight focused tests pass. It parsed 604 matching inbound records in the saved snapshot; unsupported status replies remain unclassified.
+
+All 376 address-table rows fit a potential shifted CAN-controller representation, and observed request/reply address strings match the tables. The conversion is still a hypothesis: verified CAN IDs remain unknown, and no MX sender is implemented. Local evidence and remaining coverage are recorded in `.cache/vehicle-tools/thinkdiag/live-2026-12-15/ADDRESS_AND_REPLY_PROGRESS.md`.

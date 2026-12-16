@@ -422,9 +422,19 @@
       "sha256": "0c4e8b39262a96e71b014f31c609790927223679a71dcc28346226b162baf325"
     },
     {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/ADDRESS_AND_REPLY_PROGRESS.md",
+      "bytes": 2988,
+      "sha256": "6203205f0c9b34cf325a0246f983aae8c35f596192eb972dbe1b88599a128dd8"
+    },
+    {
       "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/FINAL_SNAPSHOT_DELTA.md",
       "bytes": 3906,
       "sha256": "55194d407c254af7abaedcd6f6e1f2a12ccb1e505074f59aad03f4c11f8effe5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/MX_TRANSPORT_REQUIREMENTS.md",
+      "bytes": 6878,
+      "sha256": "bed638063334741c8f8cb3d61a4def51095ebc4d244de965a4f9d534ff93f293"
     },
     {
       "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/PROTOCOL_PROGRESS.md",
@@ -435,6 +445,16 @@
       "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/STATIC_TRANSPORT_CORRELATION.md",
       "bytes": 11125,
       "sha256": "6e7b4951d2b69b137898a9c15decccea58a56a2c0bf54a9d4be900e1e1236183"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/address-trace/REPORT.md",
+      "bytes": 9282,
+      "sha256": "c83914f251a0ca0972252af3452513888a26fcf634ab9d3651b6c4fa218a8773"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/analyze_address_hypothesis.py",
+      "bytes": 3662,
+      "sha256": "4bf1eece391a617b51d1829ee0ae480e99859a02a6bb6eba8599fd684e2e6874"
     },
     {
       "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/analyze_final_snapshot.py",

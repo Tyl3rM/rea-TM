@@ -2,6 +2,21 @@
   "scope": "Local research reports and helper scripts only; not a complete binary/evidence inventory or portability claim. Raw artifacts remain in ignored storage. Historical reports retain their original dates and limitations.",
   "files": [
     {
+      "local_path": ".cache/highway-radar/README.md",
+      "bytes": 18671,
+      "sha256": "6e8122624f8124571595b6a094e617abc2b0307791a684637c6040e7e29e18eb"
+    },
+    {
+      "local_path": ".cache/highway-radar/sabre-contract.md",
+      "bytes": 4370,
+      "sha256": "0bfca0ff66ca75fe4e0db800ee593dc9317cace98aef09368e684c1d766ea7e7"
+    },
+    {
+      "local_path": ".cache/highway-radar/settings-inventory.md",
+      "bytes": 52209,
+      "sha256": "1e6404cac3300eac146563791e4615f4c84f132fa7989f5997b0211a23e0f617"
+    },
+    {
       "local_path": ".cache/vehicle-tools/ANDROID_AUTO_RESEARCH.md",
       "bytes": 2739,
       "sha256": "06084870b018c384e68a98e08a1fc3f9d8ed562eb51249a3e0c96a603c7e660a"
@@ -407,6 +422,36 @@
       "sha256": "0c4e8b39262a96e71b014f31c609790927223679a71dcc28346226b162baf325"
     },
     {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/FINAL_SNAPSHOT_DELTA.md",
+      "bytes": 3906,
+      "sha256": "55194d407c254af7abaedcd6f6e1f2a12ccb1e505074f59aad03f4c11f8effe5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/PROTOCOL_PROGRESS.md",
+      "bytes": 4515,
+      "sha256": "f0f66de400b60caaf3348ed3b759be34e693da6c498ad276e8b9a198fb65427a"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/STATIC_TRANSPORT_CORRELATION.md",
+      "bytes": 11125,
+      "sha256": "6e7b4951d2b69b137898a9c15decccea58a56a2c0bf54a9d4be900e1e1236183"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/analyze_final_snapshot.py",
+      "bytes": 4376,
+      "sha256": "b2df980aac13077f3b8cff4b218529cbe98885e582442c2849b6085a65dcf5e6"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/read_module.py",
+      "bytes": 1012,
+      "sha256": "94df27144498d403e523f24a20f0c824e2a19c80ff2ac61651c054f10edc01d0"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/snapshot.py",
+      "bytes": 511,
+      "sha256": "1266391d56279fb2436b5695a175b0f86995682402af6a0372ae75296cadb5a1"
+    },
+    {
       "local_path": ".cache/vehicle-tools/thinkdiag/native/FINDINGS.md",
       "bytes": 4642,
       "sha256": "2af2095ba10a29454756134929d8ee88fbaebac1adca7874e89880b698e6da9e"
@@ -510,21 +555,6 @@
       "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/verify_protocol.py",
       "bytes": 2704,
       "sha256": "0853f628975ab4f7d1b316ecc292dfa1714f36a75a5b81e9fe7a1d8bca7fd8c4"
-    },
-    {
-      "local_path": ".cache/highway-radar/README.md",
-      "bytes": 18671,
-      "sha256": "6e8122624f8124571595b6a094e617abc2b0307791a684637c6040e7e29e18eb"
-    },
-    {
-      "local_path": ".cache/highway-radar/sabre-contract.md",
-      "bytes": 4370,
-      "sha256": "0bfca0ff66ca75fe4e0db800ee593dc9317cace98aef09368e684c1d766ea7e7"
-    },
-    {
-      "local_path": ".cache/highway-radar/settings-inventory.md",
-      "bytes": 52209,
-      "sha256": "1e6404cac3300eac146563791e4615f4c84f132fa7989f5997b0211a23e0f617"
     }
   ]
 }

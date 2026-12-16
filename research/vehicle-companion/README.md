@@ -31,10 +31,24 @@ The formatter is copied unchanged from the original research helper. The log par
 
 ## Evidence boundaries
 
-Static pseudocode, offline replay, app-written runtime logs, independent wire capture and verified vehicle behavior are different proof levels. The saved session established a Rogue profile and 375 valid connector frames; it did not establish raw CAN arbitration IDs, a complete DTC decoder or compatibility with the MX. Vehicle scanning was paused at the official app's physical prerequisite prompt. Nothing in this migration resumes vehicle communication.
+Static pseudocode, offline replay, app-written runtime logs, independent wire capture and verified vehicle behavior are different proof levels. The earlier 2026-11-16 session established a Rogue profile and 375 valid connector frames; it did not establish raw CAN arbitration IDs, a complete DTC decoder or compatibility with the MX. That earlier scan paused at the official app's physical prerequisite prompt; see the later update below. Nothing in this migration resumes vehicle communication.
 
 Hardware targets include the user-reported 2019 Rogue with electronic parking brake, OBDLink MX Bluetooth/STN1151, ThinkDiag adapter, Uniden R8 and Pixel 10 Pro XL. Exact dashcam models remain unresolved. Older MX+ references are historical assumptions.
 
 ## Future Android handoff
 
 Keep original observations and provenance while translating verified contracts into independent implementation. Evaluate each model, module and service function separately. Preserve unknowns for gateway routing, adapter capability, EPB routines, Android Auto eligibility and camera access. Keep paid APKs, vendor binaries, third-party source trees, credentials, VIN-bearing captures and local planning artifacts out of Git. This branch contains exploratory research helpers, not new integrated REA capabilities.
+
+## Protocol reconstruction update — 2026-12-15
+
+Research stays on `highway-radar` in this REA repository until the agreed feature research is complete. A standalone app repository is deferred; completion must be assessed by verified feature contracts and remaining gaps, rather than tool-call counts.
+
+`tools/nissan_connector.py` adds an offline candidate decoder for outbound ThinkDiag27 01/64 00 and64 04 records. It preserves raw address storage and reports CAN IDs as unknown. Four tests cover observed layouts, malformed boundaries and continuation handling:
+
+```sh
+python3 -m unittest discover -s research/vehicle-companion/tools -p test_nissan_connector.py -v
+```
+
+The latest saved snapshot contains **2,932 valid outer frames**. All **656** matching nested outbound entries decoded, yielding **171** distinct address/data pairs. Counts include repeated app-log entries and are not unique on-wire requests. Actual CAN arbitration IDs, reply association, isolated operation boundaries and MX compatibility remain unresolved. The file was copied after Health Report and selected module reads while the app session remained open; it is a bounded snapshot, not proof of a finalized or complete wire capture.
+
+The refreshed REA 7.0.0 / JADX 0.8.0 provider successfully recovered `OrderMontage.smartBox2701`. Its command word is a caller argument; the method does not hardcode `27 01`. Local evidence is indexed under `.cache/vehicle-tools/thinkdiag/live-2026-12-15/`, including `PROTOCOL_PROGRESS.md`, `STATIC_TRANSPORT_CORRELATION.md`, `FINAL_SNAPSHOT_DELTA.md` and `smartbox2701-rea7-verified.json`.

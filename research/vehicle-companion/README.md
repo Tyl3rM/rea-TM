@@ -6,7 +6,7 @@ This directory versions the research entry points, offline tools and temporary d
 
 See the [ThinkDiag capture and porting guide](thinkdiag-porting.md) for the current capability matrix, verified transport boundary and evidence required for each future feature.
 
-The current ThinkDiag+ 3.3.6 static pass maps its structured report model, local PDF renderer, viewer/file sharing and separate cloud-view/link-sharing paths. Runtime sample reports remain a gap. Key research prioritizes true transponder cloning, then all keys lost, then spare registration; package menu evidence does not yet prove those capabilities for the Rogue. The guide records the menu-only capture boundary and hardware distinctions.
+The current ThinkDiag+ 3.3.6 static pass maps its structured report model, local PDF renderer, viewer/file sharing and separate cloud-view/link-sharing paths. Nine older saved PDFs now establish standard and image-based AI output formats; their generating app/package versions remain unknown. Key research prioritizes true transponder cloning, then all keys lost, then spare registration; package menu evidence does not yet prove those capabilities for the Rogue. The guide records the menu-only capture boundary and hardware distinctions.
 
 ## Research locations
 

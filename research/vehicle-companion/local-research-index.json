@@ -613,8 +613,8 @@
     },
     {
       "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-services.md",
-      "bytes": 18820,
-      "sha256": "8c37d4bf41c10e69f058d53175305b807cf2ba6f22508fad5e3efb27ae76aa0c"
+      "bytes": 19272,
+      "sha256": "3fd7c54b99b7ba88bcdaf4d52af96360e887a6d0b0ab05150f20787297ba8912"
     },
     {
       "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-service-catalog.json",
@@ -670,6 +670,116 @@
       "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/current-artifact.json",
       "bytes": 543,
       "sha256": "ad1e4d27b91cc8734019df061fb21c7015a4e0921a69d0c1107bf4f37173df46"
+    },
+    {
+      "bytes": 10306,
+      "sha256": "17eafa79709d68d11e9b71fb3e6cc3c8400268f55b9fcfe5858fe96273e2548d",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-reset-route/REPORT.md"
+    },
+    {
+      "bytes": 7329,
+      "sha256": "e7ae8a74ad9ce5b5b6ffbd9fc9e68a29c0595f7d9c30228dd1bf43e6cca6ccdd",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-reset-route/provenance.json"
+    },
+    {
+      "bytes": 19008,
+      "sha256": "5676cc71c401ac8bd045e7e61456710c30c3e2cb1f1b26cb3f04f4a20cca2c43",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-reset-route/route-evidence.json"
+    },
+    {
+      "bytes": 4766,
+      "sha256": "ea6fdf067fce4d390a9c84aff2a6b4476ccab9012f040b1e4816ff986a0cba79",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/historical-session-audit/README.md"
+    },
+    {
+      "bytes": 2257,
+      "sha256": "c24e94a3f0d43409a43fc43b506e0ead6731b3bf7f7566690b0a55ffd5bdb3f3",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/historical-session-audit/acquisition-manifest.json"
+    },
+    {
+      "bytes": 1867,
+      "sha256": "c8fd3dd4855897e434732580168a06b16b97bb7e7a8cc9dd8d2850bd96b94acb",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/historical-session-audit/format-and-comparison.json"
+    },
+    {
+      "bytes": 8958,
+      "sha256": "a7836c152daeef476799e448f34802f62aacad9716b16b94eedfbd7c182c364e",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/historical-session-audit/read-coverage-counts.json"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/report-samples/findings.md",
+      "bytes": 9249,
+      "sha256": "13efc9a47cfab2ebb4aa359089fc40a331fa7fa45df8a4814ed87ff1809554c1"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/report-samples/samples-manifest.json",
+      "bytes": 14045,
+      "sha256": "1b32d549c7ba250246134c726d2ca700923c1ac7d49723e7f01c7105e7e2607f"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/report-samples/sample-03-module-representation.json",
+      "bytes": 1079,
+      "sha256": "c2bb892ecae9c31ac62a5a9b83093dc12c925cd7973f1c2fce73a1724ec5cbd6"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/report-samples/serialized-report-header.json",
+      "bytes": 400,
+      "sha256": "549bea25a72ddf58c3cd1f62d96464f44a080065124f6b05ae3828a2cd4a6604"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/key-menu-capture/restored-session.xml",
+      "bytes": 10141,
+      "sha256": "c4badd8ab9bbae3d676b3e260604ed1215b4e92334a83a35096a9f2d1528a596"
+    },
+    {
+      "bytes": 65131,
+      "sha256": "db88510471188ecfd825c92975b273962d681ca6c44c5738a3d7a8036c6f263c",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/selector-base-init.json"
+    },
+    {
+      "bytes": 40513,
+      "sha256": "93ee7ba2b69cd63c76a33aabbf05eb0dbee0330d36429dde7def3780474d6896",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/selector-g3-init.json"
+    },
+    {
+      "bytes": 43120,
+      "sha256": "89a406ff2f3291109523574c4ad2f3b59d813a3899b9e858af30dfe11f25ca89",
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/selector-o8g-c0.json"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/key-menu-capture/README.md",
+      "bytes": 5759,
+      "sha256": "48360c4dc2b19fa16901034749cf20be6b8d5e1eb6645f9f9bbb51445d6f0234"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/key-menu-capture/manifest.json",
+      "bytes": 6724,
+      "sha256": "b9ffe172e32f02bd296b9a9377faf2657347e15ba63a86a8fc50c12c0d13d7bb"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/key-menu-capture/acquisition.json",
+      "bytes": 942,
+      "sha256": "c6aa897488777f6444614da8a664aa14426c46cc9aeea4b3e4dae93db4942e5d"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/key-menu-capture/observed-traffic.md",
+      "bytes": 3518,
+      "sha256": "b7d82394f18c5c09c23846cfc54da705c5af30f639c155aee8a6bc7a0d293958"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/key-menu-capture/observed-traffic.json",
+      "bytes": 9739,
+      "sha256": "81487c7ba422c4e5a4d3e1c91cf1880bda58963dda636738813ffc647d05eb8e"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/mx-identity-probe/procedure-validation/manifest.json",
+      "bytes": 4538,
+      "sha256": "2e6e86a54b504db71894452008e4ebe2a625801a7adab849b8c63cbd7dcf035c"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/rea-session-key-menu-2026-12-16.json",
+      "bytes": 1242459,
+      "sha256": "4c3ce52a3b061a6ed51834240776f0541e781add423bd88e1305ecf5f21506c3"
     }
   ]
 }

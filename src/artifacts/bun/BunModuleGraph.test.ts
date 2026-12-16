@@ -2,10 +2,8 @@ import {
   DEFAULT_BUN_READER_LIMITS,
   type BunReaderLimits,
 } from "../../domain/artifactReaderLimits.js";
-import { open, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { bufferByteSource } from "../../domain/byteSource.js";
 import { expect, it, vi } from "vitest";
-import { createTestTempDirectory } from "../../../tests/fixtures/temporaryDirectory.js";
 import {
   CPU_ARM64,
   CPU_X86_64,
@@ -24,7 +22,6 @@ import {
   elfBunSection,
   elfAppendedBunPayload,
   elfPrefix,
-  observeBunFixtureReads,
 } from "./BunStandalone.fixture.js";
 
 const presentGraphFailure = (
@@ -35,60 +32,38 @@ const presentGraphFailure = (
   failure: { reason, message: expect.stringContaining(text) },
 });
 
-async function locate(bytes: Buffer) {
-  const path = join(await createTestTempDirectory("rea-bun-parser-"), "app");
-  await writeFile(path, bytes);
-  const handle = await open(path, "r");
-  try {
-    const result = await locateBunGraphFixture(handle, bytes.length);
-    if (result.status === "present" && result.graph !== undefined) {
-      const graph = result.graph;
-      return {
-        ...result,
-        graph: {
-          ...graph,
-          data: {
-            length: graph.data.length,
-            read: async (offset: number, length: number) =>
-              Buffer.from(
-                bytes.subarray(
-                  graph.payloadOffset + offset,
-                  graph.payloadOffset + offset + length,
-                ),
-              ),
-          },
-        },
-      };
-    }
-    return result;
-  } finally {
-    await handle.close();
-  }
+const locate = (bytes: Buffer) =>
+  locateBunGraphFixture(bufferByteSource(bytes));
+
+async function probe(bytes: Buffer, limits?: BunReaderLimits) {
+  const input = bufferByteSource(bytes, 0);
+  let bytesRead = 0;
+  const result = await probeBunStandaloneGraph(
+    {
+      size: input.size,
+      async readRange(offset, length) {
+        const range = await input.readRange(offset, length);
+        bytesRead += range.length;
+        return range;
+      },
+    },
+    undefined,
+    limits,
+  );
+  return { result, bytesRead };
 }
 
-/** Probe while counting bytes read through the handle. */
-async function probe(bytes: Buffer, limits?: BunReaderLimits) {
-  const path = join(await createTestTempDirectory("rea-bun-parser-"), "app");
-  await writeFile(path, bytes);
-  const handle = await open(path, "r");
-  let bytesRead = 0;
-  const counted = observeBunFixtureReads(handle, (count) => {
-    bytesRead += count;
+it("reports lost read coverage when the Bun carrier ends inside an admitted range", async () => {
+  await expect(
+    probeBunStandaloneGraph({
+      size: 128,
+      readRange: async () => Buffer.alloc(0),
+    }),
+  ).rejects.toMatchObject({
+    reason: "integrity",
+    integrityCheck: "read-coverage",
   });
-  try {
-    return {
-      result: await probeBunStandaloneGraph(
-        counted,
-        bytes.length,
-        undefined,
-        limits,
-      ),
-      bytesRead,
-    };
-  } finally {
-    await handle.close();
-  }
-}
+});
 
 it.each([
   ["Mach-O", machoBunSection],
@@ -128,9 +103,14 @@ it.each([
   },
 );
 
-it.each([0, 16])(
-  "decodes legacy Mach-O four-byte prefixes with %s padding bytes",
-  async (padding) => {
+it.each([
+  ["Mach-O", 0, machoBunSection, "mach-o-section"],
+  ["Mach-O", 16, machoBunSection, "mach-o-section"],
+  ["PE", 0, peBunSection, "pe-section"],
+  ["PE", 16, peBunSection, "pe-section"],
+] as const)(
+  "decodes legacy %s four-byte prefixes with %s padding bytes",
+  async (_label, padding, carrier, carrierName) => {
     const payload = bunModuleGraphPayload({
       revision: "bun-1.3.3",
       modules: [
@@ -139,16 +119,13 @@ it.each([0, 16])(
     });
     const prefix = Buffer.alloc(4);
     prefix.writeUInt32LE(payload.length);
-    const bytes = machoBunSection(
-      Buffer.concat([prefix, payload, Buffer.alloc(padding)]),
-    );
+    const section = Buffer.concat([prefix, payload, Buffer.alloc(padding)]);
+    const bytes = carrier(section);
     const result = await locate(bytes);
     if (result.status !== "present" || !result.graph)
       throw new Error("missing graph");
-    expect(result.graph.carrier).toBe("mach-o-section");
-    expect(result.graph.payloadOffset).toBe(
-      bytes.length - padding - payload.length,
-    );
+    expect(result.graph.carrier).toBe(carrierName);
+    expect(result.graph.payloadOffset).toBe(bytes.indexOf(section) + 4);
     expect(result.graph.payloadLength).toBe(payload.length);
     const module = (await decodeBunModuleGraph(result.graph)).modules[0]!;
     expect(module.nameText.text).toBe("/$bunfs/root/main.js");
@@ -163,9 +140,14 @@ it.each([0, 16])(
   },
 );
 
-it.each(["trailer", "byte_count"])(
-  "rejects legacy Mach-O prefixes with invalid %s",
-  async (field) => {
+it.each([
+  ["Mach-O", "trailer", machoBunSection],
+  ["Mach-O", "byte_count", machoBunSection],
+  ["PE", "trailer", peBunSection],
+  ["PE", "byte_count", peBunSection],
+] as const)(
+  "rejects legacy %s prefixes with invalid %s",
+  async (_label, field, carrier) => {
     const payload = bunModuleGraphPayload({
       revision: "bun-1.3.3",
       modules: [{ name: "/$bunfs/root/main.js" }],
@@ -179,7 +161,7 @@ it.each(["trailer", "byte_count"])(
     const prefix = Buffer.alloc(4);
     prefix.writeUInt32LE(payload.length);
     expect(
-      await locate(machoBunSection(Buffer.concat([prefix, payload]))),
+      await locate(carrier(Buffer.concat([prefix, payload]))),
     ).toMatchObject({ status: "present", failure: expect.anything() });
   },
 );
@@ -233,7 +215,14 @@ it("recognizes a truncated section as truncated", async () => {
   );
   expect(result).toMatchObject({
     status: "present",
-    failure: { reason: "truncated" },
+    failure: {
+      reason: "truncated",
+      // The sentence names truncation; "malformed" would send a caller to the
+      // structural recovery for a graph that is merely cut off.
+      message: expect.stringContaining(
+        "Bun standalone module graph is truncated:",
+      ),
+    },
   });
 });
 

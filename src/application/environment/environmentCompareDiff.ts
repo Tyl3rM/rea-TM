@@ -1,8 +1,10 @@
+import { consumeCount, countValues } from "../../domain/valueCounts.js";
 import { ellipsisExcerpt } from "../../domain/excerpt.js";
 import { escapeJsonPointerToken } from "../../domain/jsonPointer.js";
 import type { JsonObject } from "../../domain/analysisView/environmentStateRules.js";
+import { identifierCharacterClasses } from "../../domain/analysisView/environmentManifestSpelling.js";
 import type { FieldRule } from "../../domain/analysisView/environmentStateWriteRules.js";
-import { matchesClockFormat } from "../../domain/analysisView/environmentStateWriteClockFormats.js";
+import { matchesClockFormat } from "../../domain/environment/environmentStateWriteClockFormats.js";
 import {
   composedPartText,
   composedValue,
@@ -13,7 +15,7 @@ import {
   readClock,
   type ClockFormat,
   type ClockReading,
-} from "../../domain/analysisView/environmentStateWriteValues.js";
+} from "../../domain/environment/environmentStateWriteValues.js";
 import type { JsonValue } from "../../domain/jsonValue.js";
 import type { ReplayedBody } from "./environmentSource.js";
 import {
@@ -93,16 +95,7 @@ const clockReading = (
 };
 
 const characterClasses = (text: string): string =>
-  [
-    ...new Set(
-      text
-        .replaceAll(/\d/gu, "0")
-        .replaceAll(/[a-z]/gu, "a")
-        .replaceAll(/[A-Z]/gu, "A"),
-    ),
-  ]
-    .sort()
-    .join("");
+  [...identifierCharacterClasses(text)].sort().join("");
 
 /** A confirmed response field's rule, and the pointer within that field (`*` marks actual array traversal). */
 interface Generation {
@@ -409,17 +402,8 @@ class Differ {
       if (a !== b) sameOrder = false;
     }
     if (sameOrder) return true;
-    const counts = new Map<JsonValue, number>();
-    for (let i = 0; i < live.length; i += 1) {
-      const item = live[i]!;
-      counts.set(item, (counts.get(item) ?? 0) + 1);
-    }
-    for (let i = 0; i < env.length; i += 1) {
-      const item = env[i]!;
-      const remaining = counts.get(item);
-      if (remaining === undefined || remaining === 0) return false;
-      counts.set(item, remaining - 1);
-    }
+    const counts = countValues(live);
+    for (const item of env) if (!consumeCount(counts, item)) return false;
     this.add({ category: "order", pointer });
     return true;
   }

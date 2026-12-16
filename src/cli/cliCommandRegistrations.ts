@@ -161,11 +161,23 @@ export const CLI_COMMAND_REGISTRATIONS = {
   artifact: withAnalysis(
     () => import("./artifactCommands.js"),
     (module, context) =>
-      module.registerArtifactCommands(
+      module.registerInventoryCommands(
         context.cli,
         context.logger,
         context.analysis.runProviderAnalysis,
-        context.environment,
+      ),
+  ),
+  artifactComparison: cliRegistrarWithEnvironment(
+    () => import("./artifactComparisonCommand.js"),
+    "registerArtifactComparisonCommand",
+  ),
+  appleBundleArtifact: withAnalysis(
+    () => import("./artifactCommands.js"),
+    (module, context) =>
+      module.registerAppleBundleCommands(
+        context.cli,
+        context.logger,
+        context.analysis.runProviderAnalysis,
       ),
   ),
   managed: withAnalysis(
@@ -372,6 +384,8 @@ const CLI_FAMILY_REGISTRATIONS: {
     "mavenGradleMetadata",
     "sqlite",
     "artifact",
+    "artifactComparison",
+    "appleBundleArtifact",
   ],
   managed: ["managed"],
   firmware: ["firmware"],

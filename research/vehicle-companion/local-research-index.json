@@ -575,6 +575,16 @@
       "local_path": ".cache/vehicle-tools/thinkdiag/vehicle-packages/nissan-protocol/verify_protocol.py",
       "bytes": 2704,
       "sha256": "0853f628975ab4f7d1b316ecc292dfa1714f36a75a5b81e9fe7a1d8bca7fd8c4"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/mx-identity-probe/build.py",
+      "bytes": 1995,
+      "sha256": "e860dcdfee53df8fada011ec1c94704b0f7c601d887bfcc035d57c9a251729a5"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/mx-identity-probe/companion-validation/summary.json",
+      "bytes": 1278,
+      "sha256": "e01bcac369e81c462ec74d9a559aba55841ed0a28e4d22cf73a765e81a9d8a5b"
     }
   ]
 }

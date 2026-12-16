@@ -58,3 +58,7 @@ The refreshed REA 7.0.0 / JADX 0.8.0 provider successfully recovered `OrderMonta
 The offline module also decodes selected inbound `67 01 00 00` records, preserving raw addresses, short-message padding and already contiguous long bodies. Eight focused tests pass. It parsed 604 matching inbound records in the saved snapshot; unsupported status replies remain unclassified.
 
 All 376 address-table rows fit a potential shifted CAN-controller representation, and observed request/reply address strings match the tables. The conversion is still a hypothesis: verified CAN IDs remain unknown, and no MX sender is implemented. Local evidence and remaining coverage are recorded in `.cache/vehicle-tools/thinkdiag/live-2026-12-15/ADDRESS_AND_REPLY_PROGRESS.md`.
+
+## Reader compatibility
+
+The app targets qualifying general-purpose readers, not only the MX. See [adapter compatibility](adapter-compatibility.md) for the vehicle/transaction/backend boundaries and per-function evidence requirements. The MX is the current test unit; its temporary [identity probe](tools/mx-identity-probe/README.md) is separate from the future app's device-selection policy.

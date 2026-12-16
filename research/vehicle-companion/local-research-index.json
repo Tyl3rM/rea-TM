@@ -468,8 +468,8 @@
     },
     {
       "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/snapshot.py",
-      "bytes": 511,
-      "sha256": "1266391d56279fb2436b5695a175b0f86995682402af6a0372ae75296cadb5a1"
+      "bytes": 690,
+      "sha256": "3ed7a872253087b0ff0c205b927fb5145ed3d117820cc525cf9cc7a34fd48f9e"
     },
     {
       "local_path": ".cache/vehicle-tools/thinkdiag/native/FINDINGS.md",

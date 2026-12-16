@@ -13,6 +13,8 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Owns private message files and the append-only phone event log. */
 final class CompanionChannel {
@@ -21,6 +23,7 @@ final class CompanionChannel {
     private String latestUserId;
     private String latestUserText = "No reply sent yet";
     private boolean unreadHistory;
+    private final Map<String, String> procedureReplies = new HashMap<>();
 
     CompanionChannel(Context context) throws Exception {
         directory = context.getFilesDir();
@@ -39,6 +42,7 @@ final class CompanionChannel {
                         JSONObject event = new JSONObject(line);
                         if ("user".equals(event.optString("source"))) {
                             latestUserId = event.getString("id"); latestUserText = event.getString("value");
+                            rememberProcedureReply(event);
                         }
                     } catch (org.json.JSONException error) { unreadHistory = true; }
                 }
@@ -69,12 +73,23 @@ final class CompanionChannel {
             if (needsDelimiter) out.write('\n');
             out.write((event.toString() + "\n").getBytes(StandardCharsets.UTF_8));
         }
-        if ("user".equals(source)) { latestUserId = id; latestUserText = value; }
+        if ("user".equals(source)) { latestUserId = id; latestUserText = value; rememberProcedureReply(event); }
         return id;
       }
     }
     synchronized String latestUserText() { return latestUserText; }
     synchronized boolean hasUserReply() { return latestUserId != null; }
+    synchronized String procedureReply(String messageId) { return procedureReplies.get(messageId); }
+    private void rememberProcedureReply(JSONObject event) throws Exception {
+        if ("procedure_reply".equals(event.optString("kind")) && !event.isNull("message_id")) {
+            String value = event.getString("value");
+            if (!"Step completed".equals(value) && !"Please wait".equals(value)
+                    && !"Cannot complete".equals(value) && !"Stop mapping".equals(value)) {
+                throw new org.json.JSONException("Unknown procedure reply");
+            }
+            procedureReplies.put(event.getString("message_id"), value);
+        }
+    }
     synchronized boolean latestUserDelivered(JSONArray receivedUserIds) throws Exception {
         if (latestUserId == null || receivedUserIds == null) return false;
         for (int i = 0; i < receivedUserIds.length(); i++) if (latestUserId.equals(receivedUserIds.getString(i))) return true;

@@ -21,8 +21,9 @@ PACKAGE = "dev.tyler.research.mxidentity"
 INBOX = "assistant-inbox.json"
 EVENTS = "companion-events.jsonl"
 LINK = "assistant-link.json"
-KINDS = {"user_status", "user_note", "probe_status", "probe_log", "message_seen"}
+KINDS = {"user_status", "user_note", "probe_status", "probe_log", "message_seen", "procedure_reply"}
 SOURCES = {"user", "probe", "app"}
+PROCEDURE_REPLIES = {"Step completed", "Please wait", "Cannot complete", "Stop mapping"}
 
 
 class BridgeError(Exception):
@@ -34,6 +35,13 @@ class BridgeError(Exception):
 class Parser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         raise BridgeError("invalid_arguments", message, "Run bridge.py --help for the supported commands.")
+
+
+def nonempty_text(value: str) -> str:
+    if not value.strip():
+        raise argparse.ArgumentTypeError("must contain non-whitespace text")
+    # Validate without changing the caller's quotes, spacing or line breaks.
+    return value
 
 
 @dataclass
@@ -136,6 +144,11 @@ def parse_events(raw: bytes | None) -> dict[str, Any]:
                 raise ValueError("Event value must be text")
             if "message_id" not in event or (event["message_id"] is not None and not valid_uuid(event["message_id"])):
                 raise ValueError("Invalid message correlation ID")
+            if event["kind"] == "procedure_reply":
+                if event["source"] != "user" or event["message_id"] is None:
+                    raise ValueError("Procedure reply requires user source and a correlated message ID")
+                if event["value"] not in PROCEDURE_REPLIES:
+                    raise ValueError("Unknown procedure reply value")
             ids.add(event["id"])
             events.append(event)
         except (ValueError, UnicodeDecodeError, TypeError) as exc:
@@ -210,6 +223,12 @@ def main(argv: list[str] | None = None) -> int:
         commands = parser.add_subparsers(dest="command", required=True)
         send = commands.add_parser("send", help="Replace the phone's latest assistant message")
         send.add_argument("text")
+        prompt = commands.add_parser("prompt", help="Display one sourced procedure step and collect a correlated user reply")
+        prompt.add_argument("text", type=nonempty_text)
+        prompt.add_argument("--title", required=True, type=nonempty_text)
+        prompt.add_argument("--source", required=True, type=nonempty_text)
+        prompt.add_argument("--engine-state", choices=("off", "running", "unspecified"), default="unspecified")
+        prompt.add_argument("--confirm-label", required=True, type=nonempty_text)
         receive_parser = commands.add_parser("receive", help="Read a page of retained phone events and acknowledge it")
         receive_parser.add_argument("--after", help="Event ID returned as next_cursor by the previous receive")
         receive_parser.add_argument("--limit", type=int, default=50, help="Maximum events delivered in this page (default: 50)")
@@ -219,10 +238,14 @@ def main(argv: list[str] | None = None) -> int:
         if not args.serial.strip():
             raise BridgeError("invalid_serial", "An explicit nonempty device serial is required.", "Use adb devices to identify the intended phone.")
         adb = Adb(args.adb, args.serial)
-        if args.command == "send":
+        if args.command in {"send", "prompt"}:
             message = {"id": str(uuid.uuid4()), "sent_at_ms": int(time.time() * 1000), "text": args.text}
+            if args.command == "prompt":
+                message["procedure_step"] = {"title": args.title, "source": args.source,
+                                             "required_engine_state": args.engine_state,
+                                             "confirmation_label": args.confirm_label}
             adb.write_json(INBOX, message)
-            result = {"ok": True, "operation": "send", "message": message,
+            result = {"ok": True, "operation": args.command, "message": message,
                       "delivery": "written_to_phone_inbox", "display_confirmed": False}
         elif args.command == "receive":
             if args.limit < 1 or not 0 <= args.wait_seconds <= 45:

@@ -75,6 +75,68 @@ class MailboxCliTests(unittest.TestCase):
         self.assertFalse((self.root / 'pwned').exists())
         self.assertEqual(list(self.files.glob('.*.tmp')), [])
 
+    def test_prompt_preserves_fields_and_correlates_procedure_reply(self):
+        value = '  Review this exact displayed step.\n"quoted" `touch pwned` $(touch pwned)  '
+        title = 'Source “step”\nSecond line'
+        source = "Manual's label; ${HOME}\napp screen"
+        label = 'I reviewed "this"'
+        result = self.run_cli('prompt', value, '--title', title, '--source', source,
+                              '--engine-state', 'off', '--confirm-label', label)
+        stored = json.loads((self.files / bridge.INBOX).read_text())
+        self.assertEqual(result['operation'], 'prompt')
+        self.assertEqual(stored, result['message'])
+        self.assertTrue(bridge.valid_uuid(stored['id']))
+        self.assertIs(type(stored['sent_at_ms']), int)
+        self.assertEqual(stored['text'], value)
+        self.assertEqual(stored['procedure_step'], {'title': title, 'source': source,
+                         'required_engine_state': 'off', 'confirmation_label': label})
+        self.assertFalse(result['display_confirmed'])
+        self.assertFalse((self.root / 'pwned').exists())
+        self.assertEqual(list(self.files.glob('.*.tmp')), [])
+        reply = event('Step completed', kind='procedure_reply', message_id=stored['id'])
+        self.put_events([reply])
+        received = self.run_cli('receive')
+        self.assertEqual(received['events'], [reply])
+        self.assertEqual(received['link']['acknowledged_user_event_ids'], [reply['id']])
+
+    def test_prompt_engine_state_is_explicit_or_unspecified_and_send_stays_plain(self):
+        args = ('prompt', 'Review current app instruction', '--title', 'Current instruction',
+                '--source', 'ThinkDiag current screen', '--confirm-label', 'Reviewed')
+        default = self.run_cli(*args)
+        self.assertEqual(default['message']['procedure_step']['required_engine_state'], 'unspecified')
+        running = self.run_cli(*args, '--engine-state', 'running')
+        self.assertEqual(running['message']['procedure_step']['required_engine_state'], 'running')
+        self.assertNotEqual(default['message']['id'], running['message']['id'])
+        plain = self.run_cli('send', 'Ordinary message')
+        self.assertEqual(set(plain['message']), {'id', 'sent_at_ms', 'text'})
+        self.assertEqual(plain['operation'], 'send')
+        self.assertEqual(json.loads((self.files / bridge.INBOX).read_text()), plain['message'])
+
+    def test_prompt_missing_empty_and_invalid_fields_do_not_touch_inbox(self):
+        prior = '{"prior":"retain exact bytes"}\n'
+        inbox = self.files / bridge.INBOX
+        inbox.write_text(prior)
+        # A transport attempt would return adb_operation_failed, not the expected
+        # argument failure. Rejected prompts must be validated before that point.
+        (self.root / 'fail').touch()
+        valid = ['prompt', 'Review current instruction', '--title', 'Step', '--source', 'App screen',
+                 '--confirm-label', 'Reviewed']
+        cases = []
+        for option in ('--title', '--source', '--confirm-label'):
+            index = valid.index(option)
+            cases.append(valid[:index] + valid[index + 2:])
+            for empty in ('', ' \t\n'):
+                changed = valid.copy(); changed[index + 1] = empty; cases.append(changed)
+        for empty in ('', ' \t\n'):
+            changed = valid.copy(); changed[1] = empty; cases.append(changed)
+        cases.append(valid + ['--engine-state', 'unknown'])
+        for args in cases:
+            with self.subTest(args=args):
+                result = self.run_cli(*args, expected=2)
+                self.assertEqual(result['error']['code'], 'invalid_arguments')
+                self.assertEqual(inbox.read_text(), prior)
+        self.assertEqual(list(self.files.iterdir()), [inbox])
+
     def test_receive_pages_restart_and_ack_never_regresses_for_old_replay(self):
         values = [event(str(i)) for i in range(4)]
         self.put_events(values)
@@ -208,6 +270,18 @@ class MailboxCliTests(unittest.TestCase):
 
 
 class EventBoundaryTests(unittest.TestCase):
+    def test_procedure_reply_requires_known_value_user_source_and_message_id(self):
+        message_id = str(uuid.uuid4())
+        valid = [event(value, kind='procedure_reply', message_id=message_id)
+                 for value in ('Step completed', 'Please wait', 'Cannot complete', 'Stop mapping')]
+        invalid = [event('Custom confirmation label', kind='procedure_reply', message_id=message_id),
+                   event('Step completed', kind='procedure_reply', message_id=None),
+                   event('Step completed', kind='procedure_reply', message_id=message_id, source='app'),
+                   event('Step completed', kind='procedure_reply', message_id=message_id, source='probe')]
+        result = bridge.parse_events(lines(valid + invalid))
+        self.assertEqual(result['events'], valid)
+        self.assertEqual(len(result['invalid_records']), len(invalid))
+
     def test_duplicate_and_wrong_typed_fields_are_explicit(self):
         valid = event()
         cases = [valid, valid, event(at_ms=True), event(kind=[]), event(message_id='bad'), event(value=4)]

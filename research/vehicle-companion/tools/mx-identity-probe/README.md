@@ -34,6 +34,32 @@ python3 -m unittest discover -s research/vehicle-companion/tools/mx-identity-pro
 
 On 2026-12-15, 14 bridge tests passed. Separately, the updated signed APK was installed on the Pixel 10 Pro XL: genuine fast-flashing, slow-flashing and ready-button replies reached the laptop; correlated receipts and a UI snapshot established instruction display; delivery status and retained messages survived an app restart and update. The original `exec-in`/`exec-out` transport incorrectly reported shell failures as success; it was replaced with `shell -T` and checked on the physical phone for exact stdin round trips and remote exit status. Local verification evidence is under `.cache/vehicle-tools/mx-identity-probe/companion-validation/`. The new Stop/retry controls have source review but no successful connected-adapter runtime validation yet. No ECU requests were added or sent for these messaging checks.
 
+### Guided research steps
+
+The later procedure-screen update adds a sourced, single-step card with a caller-supplied completion label, **Please wait**, **Can't complete**, and **Stop mapping**. This is an on-demand parked research workflow, not a prerequisite for ordinary live monitoring in the future car app suite. No ignition/pedal sequence is built in. Supply the exact applicable instruction and its established engine requirement; a displayed ThinkDiag prompt alone does not prove which commands require it. The [porting guide](../../thinkdiag-porting.md#live-monitoring-and-guided-procedures) records the captured gateway-related prompt separately.
+
+```sh
+python3 research/vehicle-companion/tools/mx-identity-probe/bridge.py \
+  --adb /Users/tylermott/Library/Android/sdk/platform-tools/adb \
+  --serial PHONE_ADDRESS:PORT prompt "SAMPLE ONLY: no vehicle action requested." \
+  --title "Sample instruction" --source "Companion screen demonstration" \
+  --engine-state unspecified --confirm-label "Sample step complete"
+```
+
+`--engine-state` accepts `off`, `running` or `unspecified` (default). Title, source, confirmation label and instruction must be nonblank. Completion requires the parked-condition checkbox and, where specified, the engine-state checkbox. These are user assertions, not ECU measurements. Conditions reset for a new or changed prompt and when leaving the foreground. `procedure_reply` events retain the original message ID and one of four exact values: `Step completed`, `Please wait`, `Cannot complete`, `Stop mapping`. Completion, inability and stopping close the step; waiting keeps it available. Retained events restore the outcome after restart, preventing a second completion. Ordinary messages hide procedure controls. Missing or malformed current messages remove old actionable instructions.
+
+Replies do not execute vehicle commands or automatically advance a procedure. The assistant must retrieve the correlated reply and supply the next applicable step while its session is active. Stop mapping also cancels this fixture's owned adapter test, if present; it cannot stop a ThinkDiag ECU routine or guarantee restoration of vehicle state. Use the official procedure's own exit/recovery path for that.
+
+Validation on 2026-12-15: **18 bridge tests**, **16 emulator UI checks**, successful installation on the physical Pixel, visual inspection, a displayed-message receipt and an automated sample `Please wait` round trip. Emulator checks covered condition gating, correlation, restart persistence, replacement/reset, waiting, inability, stop, absent/malformed input, invalid IDs and recovery. The physical check used a clearly labeled sample and requested no vehicle actions; the previous adapter session stayed closed with its command count unchanged. Evidence: `.cache/vehicle-tools/mx-identity-probe/procedure-validation/`. This does not establish a real key/service procedure or unattended assistant availability.
+
+## Python vehicle-read fixture
+
+The Python test connects the paired MX to a one-client Android abstract local socket, forwarded to a laptop loopback port by ADB. The Python harness owns ELM command sequencing and response parsing. The Android relay accepts only a fixed read-profile allowlist; arbitrary instructions in the message channel never become adapter commands. Stop or leaving the foreground cancels the owned relay. Its state and raw transcript remain in private app files.
+
+The completed baseline used 15 exchanges and read generic PID support, speed and RPM. The MX reported A6; responders 7E8 and 7E9 returned 0 km/h and 650 rpm. The engine was running; no ignition/pedal procedure was performed. This is a short parked test, not sustained-driving validation. See [adapter compatibility](../../adapter-compatibility.md#current-evidence-boundary).
+
+The optional standard-VIN/addressed Nissan read profile has 27 passing parser/socket tests from the preceding transport pass. Its expanded relay was installed with the screen update, but those optional requests have not been run on the vehicle. No service, key-registration or erase command is in that profile. Build/deployment and physical feature validation remain separate.
+
 ## Fixed identity test
 
 Read identity opens secure Bluetooth RFCOMM SPP to exactly one bonded device named `OBDLink MX`. The only transmitted strings are `ATI`, `STDI`, `STI`, `STIX` and `STMFR`, each followed by one CR. There is no arbitrary command argument, ECU request, reset, firmware write, scan, Internet permission or background auto-connect. Unsupported commands remain original responses. It waits for a prompt before the next query and closes its owned socket on completion, timeout, Stop or leaving the foreground. Retry remains disabled until cleanup finishes.

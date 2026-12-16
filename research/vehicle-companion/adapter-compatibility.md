@@ -34,8 +34,25 @@ The capability record should retain reader model, hardware and firmware replies,
 
 ## Current evidence boundary
 
-The Nissan request/reply decoders are offline. Address conversion remains a hypothesis. No generic enhanced-diagnostic sender is validated yet. The identity probe under `tools/mx-identity-probe/` is a temporary fixture restricted to the user's selected paired MX and five adapter-local queries; its device-name restriction is not the future app compatibility policy.
+The Nissan request/reply reconstruction remains offline evidence. Whole-table address conversion is still a hypothesis. The temporary fixture under `tools/mx-identity-probe/` now also supports a bounded Python-controlled read relay; its device-name restriction to the paired MX is not the future app compatibility policy.
 
-On 2026-12-15, a physical Pixel-to-MX secure RFCOMM session completed all five fixed identity queries. The reader reported `OBDLink MX BT r2.2`, `STN1151 v4.3.8 [2018.07.10]` and manufacturer `ScanTool.net LLC`. These observations qualify its serial identity path only; no ECU requests or per-function transport tests were performed. The local transcript and hashes are recorded in `.cache/vehicle-tools/mx-identity-probe/attempt-5-summary.json`.
+On 2026-12-15, a physical Pixel-to-MX secure RFCOMM session completed five fixed identity queries. The reader reported `OBDLink MX BT r2.2`, `STN1151 v4.3.8 [2018.07.10]` and manufacturer `ScanTool.net LLC`. That identity-only run is recorded in `.cache/vehicle-tools/mx-identity-probe/attempt-5-summary.json`.
+
+A subsequent baseline completed **15 exchanges** through Mac Python → Android local-socket relay → secure Bluetooth SPP → MX → vehicle. It used a Python standard-library ELM transaction harness, not the python-OBD package. Twelve exchanges configured or queried the adapter/session; the three vehicle requests were `0100`, `010D` and `010C`.
+
+| Observation        | Result                                                               | Boundary                                                      |
+| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Protocol query     | `ATDPN` returned `A6`: automatically selected 11-bit CAN, 500 kbit/s | Observed adapter protocol for this run                        |
+| Support query      | Replies with headers `7E8` and `7E9`                                 | No ECU role assigned solely from a header                     |
+| Vehicle speed      | Both responders reported 0 km/h                                      | A sampled value, not a persistent vehicle-state guarantee     |
+| Engine speed       | Both responders reported 650 rpm                                     | Confirms decoded generic RPM replies                          |
+| Request addressing | Adapter-managed; no explicit physical request ID selected            | Reply headers do not independently measure the request CAN ID |
+| Cleanup            | Relay reported closed and ADB forward removed                        | Describes the completed baseline, not present device state    |
+
+The transcript is `.cache/vehicle-tools/mx-identity-probe/vehicle-read-1.json`, SHA-256 `2e34352999670695a40987412097aaa43bd6a0383880d083e7bf6d5cae2e1101`; `vehicle-read-1-summary.json` links the phone and relay records. These local files are ignored and are not included in a clone.
+
+Optional standard-VIN, addressed support and Nissan `21 81` read profiles were written and the expanded fixture was later installed as part of the companion procedure-UI update. These optional paths remain **unexercised on the vehicle**: no successful `0900`, `0902`, explicitly addressed `0100` or `21 81` transaction is claimed. The installation adds no diagnostic-validation evidence. No EPB, ABS bleed, actuator, coding or key-registration compatibility is established.
+
+Use the [ThinkDiag capture contract](thinkdiag-porting.md#per-capability-capture-contract) to qualify each enhanced function independently. Adapter-managed ISO-TP transmission and flow control remain distinct from host-side response reconstruction; alternate transports, addressing modes and readers need their own proof.
 
 The official [MX specification](https://www.obdlink.com/mxbt/) and [OBDLink family programming manual](https://www.scantool.net/scantool/downloads/682/obdlink_frpm_f.pdf) document one backend's features. Other readers require their own evidence; these sources do not prove cross-reader compatibility.

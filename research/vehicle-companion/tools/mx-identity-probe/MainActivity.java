@@ -20,6 +20,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -38,7 +39,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
-/** Parked research companion. Messages are data; only fixed identity queries can run. */
+/** Parked research companion. Messages are data; vehicle reads use a fixed profile. */
 public final class MainActivity extends Activity {
     private static final String[] QUERIES = {"ATI", "STDI", "STI", "STIX", "STMFR"};
     private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
@@ -48,12 +49,36 @@ public final class MainActivity extends Activity {
     private CompanionChannel channel;
     private TextView instruction, linkState, replyState, probeState, details;
     private EditText note;
-    private Button start, stop;
-    private String messageId, displayedReply, lastChannelError;
+    private Button start, stop, pythonStart;
+    private ScrollView scroll;
+    private LinearLayout procedureControls;
+    private TextView procedureTitle, procedureSource, procedureState;
+    private CheckBox parkedCheck, engineCheck;
+    private Button procedureDone, procedureWait, procedureCannot, procedureStop;
+    private String requiredEngineState;
+    private boolean procedureActive;
+    private String messageId, displayedInbox, displayedReply, lastChannelError;
     private JSONArray receivedUserIds;
     private long lastHeartbeat, heartbeatObservedAt, initialHeartbeatAge;
     private boolean foreground, destroyed;
     private ProbeSession active;
+    private PythonObdSession pythonSession;
+    private final PythonObdSession.Listener pythonListener = new PythonObdSession.Listener() {
+        @Override public void status(PythonObdSession session, String value) {
+            main.post(() -> { if (!destroyed && pythonSession == session) probeState.setText(value); });
+        }
+        @Override public void log(PythonObdSession session, String value) {
+            main.post(() -> { if (!destroyed && pythonSession == session) details.setText(value); });
+        }
+        @Override public void finished(PythonObdSession session, boolean released) {
+            main.post(() -> {
+                if (pythonSession == session) {
+                    if (released) pythonSession = null;
+                    if (!destroyed) updateTestButtons();
+                }
+            });
+        }
+    };
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (!foreground) return;
@@ -69,7 +94,7 @@ public final class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(12, 23, 39));
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -91,8 +116,35 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
         cp.setMargins(0, dp(12), 0, dp(12)); body.addView(card, cp);
         text(card, "FROM LAPTOP", 12, MUTED);
+        procedureTitle = text(card, "", 22, WHITE);
+        procedureTitle.setTypeface(null, Typeface.BOLD);
+        procedureTitle.setVisibility(View.GONE);
         instruction = text(card, "Waiting for an instruction. You can send a status below.", 20, WHITE);
         instruction.setTextIsSelectable(true);
+        instruction.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        procedureControls = new LinearLayout(this);
+        procedureControls.setOrientation(LinearLayout.VERTICAL);
+        card.addView(procedureControls);
+        procedureSource = text(procedureControls, "", 12, MUTED);
+        procedureState = text(procedureControls, "", 16, WHITE);
+        parkedCheck = check(procedureControls, "In Park · parking brake applied before starting");
+        engineCheck = check(procedureControls, "");
+        procedureDone = button("Step completed"); procedureControls.addView(procedureDone);
+        LinearLayout procedureReplies = horizontal(procedureControls);
+        procedureWait = button("Please wait"); procedureCannot = button("Can't complete");
+        procedureReplies.addView(procedureWait, equal()); procedureReplies.addView(procedureCannot, equal());
+        procedureStop = button("Stop mapping"); procedureControls.addView(procedureStop);
+        procedureStop.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(143, 52, 52)));
+        procedureDone.setOnClickListener(v -> replyToProcedure("Step completed"));
+        procedureWait.setOnClickListener(v -> replyToProcedure("Please wait"));
+        procedureCannot.setOnClickListener(v -> replyToProcedure("Cannot complete"));
+        procedureStop.setOnClickListener(v -> {
+            // Stops only this fixture's owned session; it cannot cancel another app's ECU routine.
+            if (active != null) active.cancel();
+            if (pythonSession != null) pythonSession.cancel();
+            replyToProcedure("Stop mapping");
+        });
+        procedureControls.setVisibility(View.GONE);
         probeState = text(body, "Adapter: no active connection", 17, WHITE);
         text(body, "Report what you see", 18, WHITE).setTypeface(null, Typeface.BOLD);
         row(body, "Blue: flashing fast", "Blue: flashing slow");
@@ -125,7 +177,13 @@ public final class MainActivity extends Activity {
             if (active != null) {
                 active.cancel(); probeState.setText("Stopping test and disconnecting…"); stop.setEnabled(false);
             }
+            if (pythonSession != null) {
+                pythonSession.cancel(); probeState.setText("Stopping Python test and disconnecting…");
+            }
         });
+        pythonStart = button("Start Python OBD test"); body.addView(pythonStart);
+        pythonStart.setOnClickListener(v -> startPythonProbe());
+        text(body, "Python test: read supported PIDs, speed, RPM and optional vehicle identification while parked. The laptop supplies the commands; Stop closes the connection.", 13, MUTED);
         text(body, "LED buttons send your observations. A solid-blue report does not confirm this app is connected.", 13, MUTED);
         text(body, "Replies are saved here and reach the laptop when it checks. This does not restart an ended chat session.", 13, MUTED);
         Button toggle = button("Show test details"); body.addView(toggle);
@@ -140,7 +198,7 @@ public final class MainActivity extends Activity {
             channel = new CompanionChannel(this);
             if (channel.hasUnreadHistory()) text(body, "An earlier reply was interrupted or could not be read. Resend it if needed; new replies can still be saved.", 14, MUTED);
         }
-        catch (Exception error) { showChannelError(error); start.setEnabled(false); }
+        catch (Exception error) { showChannelError(error); start.setEnabled(false); pythonStart.setEnabled(false); }
     }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private TextView text(LinearLayout parent, String value, int size, int color) {
@@ -158,6 +216,73 @@ public final class MainActivity extends Activity {
     private LinearLayout horizontal(LinearLayout parent) {
         LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
         parent.addView(row, new LinearLayout.LayoutParams(-1, -2)); return row;
+    }
+    private CheckBox check(LinearLayout parent, String label) {
+        CheckBox view = new CheckBox(this);
+        view.setText(label); view.setTextColor(WHITE); view.setTextSize(16); view.setMinHeight(dp(52));
+        parent.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        view.setOnCheckedChangeListener((button, checked) -> updateProcedureButtons());
+        return view;
+    }
+    private String requiredText(JSONObject object, String key) throws Exception {
+        Object value = object.get(key);
+        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+            throw new org.json.JSONException("Missing or invalid procedure " + key);
+        }
+        return (String) value;
+    }
+    private void showProcedure(JSONObject inbox) throws Exception {
+        procedureActive = false;
+        procedureControls.setVisibility(View.GONE); procedureTitle.setVisibility(View.GONE);
+        parkedCheck.setChecked(false); engineCheck.setChecked(false);
+        if (!inbox.has("procedure_step")) return;
+        JSONObject step = inbox.getJSONObject("procedure_step");
+        String title = requiredText(step, "title");
+        String source = requiredText(step, "source");
+        String label = requiredText(step, "confirmation_label");
+        String engine = requiredText(step, "required_engine_state");
+        if (!"off".equals(engine) && !"running".equals(engine) && !"unspecified".equals(engine)) {
+            throw new org.json.JSONException("Unknown required engine state");
+        }
+        requiredEngineState = engine;
+        procedureTitle.setText(title); procedureTitle.setVisibility(View.VISIBLE);
+        procedureSource.setText("Source: " + source);
+        engineCheck.setVisibility("unspecified".equals(engine) ? View.GONE : View.VISIBLE);
+        engineCheck.setText("off".equals(engine) ? "Engine is OFF · required for this step" : "Engine is RUNNING · required for this step");
+        procedureDone.setText(label);
+        procedureActive = true; procedureControls.setVisibility(View.VISIBLE);
+        updateProcedureButtons();
+        scroll.post(() -> scroll.smoothScrollTo(0, 0));
+    }
+    private void updateProcedureButtons() {
+        if (!procedureActive || channel == null) return;
+        String reply = channel.procedureReply(messageId);
+        boolean terminal = reply != null && !"Please wait".equals(reply);
+        boolean confirmed = parkedCheck.isChecked() && ("unspecified".equals(requiredEngineState) || engineCheck.isChecked());
+        procedureDone.setEnabled(!terminal && confirmed);
+        procedureWait.setEnabled(!terminal); procedureCannot.setEnabled(!terminal);
+        procedureStop.setEnabled(!"Stop mapping".equals(reply));
+        parkedCheck.setEnabled(!terminal); engineCheck.setEnabled(!terminal);
+        if (terminal) {
+            procedureState.setText(reply + " · saved. Wait for the next laptop instruction.");
+        } else if ("Please wait".equals(reply)) {
+            procedureState.setText("Wait request saved. Complete this step only when ready.");
+        } else {
+            procedureState.setText("off".equals(requiredEngineState)
+                    ? "ENGINE OFF. Confirm the conditions before following this step."
+                    : "Confirm the conditions, then report when this step is complete.");
+        }
+    }
+    private void replyToProcedure(String value) {
+        if (!procedureActive || channel == null) return;
+        String id = messageId;
+        // Refresh before accepting a tap so a replaced prompt cannot receive the previous step's reply.
+        refreshMessages();
+        if (!procedureActive || !id.equals(messageId)) return;
+        String previous = channel.procedureReply(messageId);
+        if (!"Stop mapping".equals(value) && previous != null && !"Please wait".equals(previous)) return;
+        if ("Step completed".equals(value) && !procedureDone.isEnabled()) return;
+        report("procedure_reply", value); updateProcedureButtons();
     }
     private LinearLayout.LayoutParams equal() {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
@@ -180,10 +305,16 @@ public final class MainActivity extends Activity {
         if (channel == null) return;
         try {
             JSONObject inbox = channel.inbox();
-            if (inbox != null) {
-                String id = inbox.getString("id"); String message = inbox.getString("text");
-                if (!id.equals(messageId)) {
-                    messageId = id; instruction.setText(message);
+            if (inbox == null) {
+                clearInstruction("Waiting for an instruction. You can send a status below.");
+            } else {
+                String id = requiredText(inbox, "id"); UUID.fromString(id);
+                String message = requiredText(inbox, "text");
+                String snapshot = inbox.toString();
+                if (!snapshot.equals(displayedInbox)) {
+                    instruction.setText(message);
+                    showProcedure(inbox); messageId = id; updateProcedureButtons();
+                    displayedInbox = snapshot;
                 }
                 if (!id.equals(getPreferences(0).getString("displayed_message_id", null))) {
                     channel.emit("message_seen", "Instruction displayed on phone", id, "app");
@@ -209,19 +340,41 @@ public final class MainActivity extends Activity {
                 displayedReply = signature;
             }
             lastChannelError = null;
-        } catch (Exception error) { showChannelError(error); }
+        } catch (Exception error) {
+            clearInstruction("Unable to load the current instruction. Wait for the laptop to restore the link.");
+            showChannelError(error);
+        }
+    }
+    private void clearInstruction(String value) {
+        procedureActive = false; messageId = null; displayedInbox = null;
+        procedureControls.setVisibility(View.GONE); procedureTitle.setVisibility(View.GONE);
+        instruction.setText(value);
     }
     private void showChannelError(Exception error) {
         String message = error.getClass().getSimpleName() + ": " + error.getMessage();
         if (!message.equals(lastChannelError)) { lastChannelError = message; linkState.setText("Message link error: " + message); }
     }
     private void startProbe() {
-        if (active != null || channel == null) return;
+        if (active != null || PythonObdSession.current() != null || channel == null) return;
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1); return;
         }
-        start.setEnabled(false); stop.setEnabled(true);
-        active = new ProbeSession(messageId); new Thread(active, "mx-identity-probe").start();
+        active = new ProbeSession(messageId); updateTestButtons(); new Thread(active, "mx-identity-probe").start();
+    }
+    private void updateTestButtons() {
+        boolean busy = active != null || PythonObdSession.current() != null;
+        start.setEnabled(!busy && channel != null); pythonStart.setEnabled(!busy && channel != null); stop.setEnabled(busy);
+    }
+    private void startPythonProbe() {
+        if (active != null || PythonObdSession.current() != null || channel == null) return;
+        if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1); return;
+        }
+        try {
+            pythonSession = PythonObdSession.acquire(this, channel, messageId);
+            pythonSession.listen(pythonListener); updateTestButtons();
+            new Thread(pythonSession, "python-obd-relay").start();
+        } catch (Exception error) { probeState.setText("Python OBD could not start: " + error.getMessage()); updateTestButtons(); }
     }
     private final class ProbeSession implements Runnable {
         final String parentMessageId;
@@ -303,14 +456,25 @@ public final class MainActivity extends Activity {
                     log("SAVED " + file.getName());
                 } catch (Exception error) { log("SAVE FAILED " + error.getMessage()); }
                 status(result);
-                main.post(() -> { if (active == this) { active = null; if (!destroyed) { start.setEnabled(true); stop.setEnabled(false); } } });
+                main.post(() -> { if (active == this) { active = null; if (!destroyed) updateTestButtons(); } });
             }
         }
     }
     private static String hex(byte[] bytes) {
         StringBuilder value = new StringBuilder(); for (byte b : bytes) value.append(String.format("%02X", b & 255)); return value.toString();
     }
-    @Override protected void onStart() { super.onStart(); foreground = true; main.removeCallbacks(poll); main.post(poll); }
-    @Override protected void onStop() { foreground = false; main.removeCallbacks(poll); if (active != null) active.cancel(); super.onStop(); }
-    @Override protected void onDestroy() { destroyed = true; if (active != null) active.cancel(); super.onDestroy(); }
+    @Override protected void onStart() {
+        super.onStart(); foreground = true;
+        pythonSession = PythonObdSession.current();
+        if (pythonSession != null) pythonSession.listen(pythonListener);
+        updateTestButtons(); main.removeCallbacks(poll); main.post(poll);
+    }
+    @Override protected void onStop() {
+        foreground = false; main.removeCallbacks(poll); if (active != null) active.cancel();
+        parkedCheck.setChecked(false); engineCheck.setChecked(false);
+        if (pythonSession != null) pythonSession.cancel(); super.onStop();
+    }
+    @Override protected void onDestroy() {
+        destroyed = true; if (active != null) active.cancel(); if (pythonSession != null) pythonSession.cancel(); super.onDestroy();
+    }
 }

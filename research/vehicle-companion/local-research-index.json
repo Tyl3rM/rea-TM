@@ -1,5 +1,5 @@
 {
-  "scope": "Local research reports and helper scripts only; not a complete binary/evidence inventory or portability claim. Raw artifacts remain in ignored storage. Historical reports retain their original dates and limitations.",
+  "scope": "Local research reports, helper scripts and selected evidence references; not a complete binary/evidence inventory or portability claim. Referenced artifacts remain in ignored storage and are not included in a clone. Historical reports retain their original dates and limitations.",
   "files": [
     {
       "local_path": ".cache/highway-radar/README.md",
@@ -590,6 +590,86 @@
       "local_path": ".cache/vehicle-tools/mx-identity-probe/attempt-5-summary.json",
       "bytes": 848,
       "sha256": "1554ddc14de75aa585c594c371201fa6c2797e3504b8aa5aee42d84c5fc145d7"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/mx-identity-probe/vehicle-read-1.json",
+      "bytes": 10239,
+      "sha256": "2e34352999670695a40987412097aaa43bd6a0383880d083e7bf6d5cae2e1101"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/mx-identity-probe/vehicle-read-1-summary.json",
+      "bytes": 1534,
+      "sha256": "02d2616b8ee70d900a8cca7a4a8e36e62207f505875c2e3b11498d67252b5e40"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/nissan-vin-reference/REPORT.md",
+      "bytes": 8112,
+      "sha256": "6a6bca83f6234789bbad6eb98d6d9ad55fe907118cb990f18d04a698b565a26f"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/porting-transport.md",
+      "bytes": 20320,
+      "sha256": "9551526366f010bb8b7727502324ede41544dc313c79eedc2a5b219c60189283"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-services.md",
+      "bytes": 18820,
+      "sha256": "8c37d4bf41c10e69f058d53175305b807cf2ba6f22508fad5e3efb27ae76aa0c"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-service-catalog.json",
+      "bytes": 85018,
+      "sha256": "ddae2a1adb8950eae7c9b117a725e8829a79d65c403e27227b7cea47db07533e"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/rogue-exact-cover-rows.json",
+      "bytes": 113896,
+      "sha256": "8755d906befc0095e120d2f9cb12483d3d7c7155482feca06d630e8f3ffc86c6"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-native/instructions-provenance.json",
+      "bytes": 12397,
+      "sha256": "4c793f63ef068b7d6decca1c2a81c3cff2a134f09cbf2f6243efef0c7a39891f"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/rea-services-bundle.json",
+      "bytes": 1237595,
+      "sha256": "765a6b113f9de861625f57f26545c4d7d2727819c425cb831b47ce73a154f759"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-12-15/health-status.xml",
+      "bytes": 5519,
+      "sha256": "8a7dce5a37187e24d7c5852b398e7b43b76ce48a3ec7935bd68b054c690a8be3"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/live-2026-11-16/session-map.json",
+      "bytes": 4404,
+      "sha256": "fb35c079e6bf13b3bd77ef952176bf1864c04d0921586dc660cfef76aab2917e"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/nissan-key-document-provenance.json",
+      "bytes": 1366,
+      "sha256": "c4f849bedc2fa2190d96f7019411e07d896a765c714265900d8135e1eaa25d17"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/reports-pdf.md",
+      "bytes": 17221,
+      "sha256": "0e9e6cc41c1909f5bd5b47d0f7359234e2d4d0d2d5fc97cbae7375456e6a5e3e"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/report-evidence-index.json",
+      "bytes": 22820,
+      "sha256": "a9f32ff48e508045734ccd55ce0132fed25d7a70b537a6b41975d6bb13951062"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/report-schema-extracted.json",
+      "bytes": 10347,
+      "sha256": "e8bc75053ed15b6d51b13f35683f1f28edbf3b9896c096f0eec50550323c66b3"
+    },
+    {
+      "local_path": ".cache/vehicle-tools/thinkdiag/service-report-audit/current-artifact.json",
+      "bytes": 543,
+      "sha256": "ad1e4d27b91cc8734019df061fb21c7015a4e0921a69d0c1107bf4f37173df46"
     }
   ]
 }

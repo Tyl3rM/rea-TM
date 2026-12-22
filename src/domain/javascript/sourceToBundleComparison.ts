@@ -1,3 +1,4 @@
+import { appendToMapList } from "../appendToMapList.js";
 import { uniqueSorted } from "../canonicalOrdering.js";
 import { compareUnicodeCodePoints } from "../unicodeCodePointOrder.js";
 import { absenceClaimable } from "../comparisonSemantics.js";
@@ -49,21 +50,25 @@ interface MappingProjection {
   readonly candidateEvaluations: number;
 }
 
-/** Compare historical source files to static source-bearing application nodes. */
 export const compareSourceToBundle = (
   input: SourceToBundleComparisonInput,
 ): SourceToBundleComparisonResult => {
   const projection = projectComparison(input);
   const mappings = compareMappings(input, projection);
-  const mappedCurrentIds = new Set(
-    mappings.items.flatMap(({ current_node_ids: nodeIds, candidates }) => [
-      ...nodeIds,
-      ...candidates
-        .filter((candidate) => nodeIds.includes(candidate.current_node_id))
-        // optional-fact-default: omitted without occurrence provenance, when the only represented node is the candidate's own, already in nodeIds.
-        .flatMap((candidate) => candidate.representation_node_ids ?? []),
-    ]),
-  );
+  const mappedCurrentIds = new Set<string>();
+  for (const { current_node_ids: nodeIds, candidates } of mappings.items) {
+    for (const id of nodeIds) mappedCurrentIds.add(id);
+    const selected = new Set(nodeIds);
+    for (const candidate of candidates) {
+      if (
+        candidate.representation_node_ids === undefined ||
+        !selected.has(candidate.current_node_id)
+      )
+        continue;
+      for (const id of candidate.representation_node_ids)
+        mappedCurrentIds.add(id);
+    }
+  }
   const unmappedCurrentNodeIds = projection.currentNodes
     .map(({ node_id: nodeId }) => nodeId)
     .filter((nodeId) => !mappedCurrentIds.has(nodeId));
@@ -278,7 +283,7 @@ const markMergedMappings = (
   input: SourceToBundleComparisonInput,
   items: readonly SourceToBundleComparisonItem[],
 ): SourceToBundleComparisonItem[] => {
-  const sourcesByNode = new Map<string, SourceToBundleComparisonItem[]>();
+  const sourcesByNode = new Map<string, string[]>();
   for (const item of items) {
     if (item.status !== "unchanged" || item.current_node_ids.length !== 1)
       continue;
@@ -288,12 +293,10 @@ const markMergedMappings = (
     );
     if (candidate === undefined) continue;
     const key = sourceToBundleCandidateIdentity(candidate);
-    sourcesByNode.set(key, [...(sourcesByNode.get(key) ?? []), item]);
+    appendToMapList(sourcesByNode, key, item.source_path);
   }
   const mergedSources = new Set(
-    [...sourcesByNode.values()]
-      .filter((group) => group.length > 1)
-      .flatMap((group) => group.map(({ source_path: path }) => path)),
+    [...sourcesByNode.values()].filter((group) => group.length > 1).flat(),
   );
   return items.map((item) => {
     if (!mergedSources.has(item.source_path)) return item;
@@ -341,7 +344,6 @@ const comparisonSummary = (
   return summary;
 };
 
-/** Unknown or unavailable input coverage keeps the comparison unknown. */
 const coverageStatus = (
   input: SourceToBundleComparisonInput,
 ): SourceToBundleComparisonResult["coverage"]["status"] => {

@@ -2,12 +2,6 @@ import { z } from "zod";
 
 import type { AnalysisParameterLimit } from "./analysisSettings.js";
 
-/**
- * One caller-selected per-call budget: the range its schema accepts, the value
- * used when it is omitted, and its unit. The same object builds the schema and
- * the refusal's `details.limit`, so the reported range is the one the next
- * call accepts.
- */
 export interface ParameterBudget {
   readonly minimum: number;
   readonly maximum: number;
@@ -15,7 +9,6 @@ export interface ParameterBudget {
   readonly unit: AnalysisParameterLimit["unit"];
 }
 
-/** The integer schema of a per-call budget, defaulting when omitted. */
 export const parameterBudgetSchema = (budget: ParameterBudget) =>
   z
     .number()
@@ -24,11 +17,6 @@ export const parameterBudgetSchema = (budget: ParameterBudget) =>
     .max(budget.maximum)
     .default(budget.default_value);
 
-/**
- * The per-call control that stopped an operation, named by its contract
- * field; each adapter names the option that sets it. The structured
- * control can carry a numeric requirement when the parser reports one.
- */
 export const parameterBudgetLimit = (
   parameter: string,
   budget: ParameterBudget,
@@ -48,7 +36,6 @@ export const parameterBudgetLimit = (
     : {}),
 });
 
-/** Bind a reader's parameter names to the bounds its input schema uses. */
 export const parameterBudgetLimitFor =
   <Key extends string>(budgets: Readonly<Record<Key, ParameterBudget>>) =>
   (
@@ -62,3 +49,16 @@ export const parameterBudgetLimitFor =
       effectiveValue,
       requiredValue,
     );
+
+export const parameterBudgetDefaultsFor =
+  <Key extends string>(
+    budgets: Readonly<Record<Key, Pick<ParameterBudget, "default_value">>>,
+  ) =>
+  (
+    selected?: Readonly<Partial<Record<Key, number | undefined>>>,
+  ): Readonly<Record<Key, number>> => {
+    const resolved: Record<string, number> = {};
+    for (const key of Object.keys(budgets) as Key[])
+      resolved[key] = selected?.[key] ?? budgets[key].default_value;
+    return resolved as Record<Key, number>;
+  };

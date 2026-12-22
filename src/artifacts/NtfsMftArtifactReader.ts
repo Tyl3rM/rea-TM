@@ -10,22 +10,18 @@ import {
 } from "../domain/windows/ntfsMft.js";
 import {
   ArtifactReaderFailure,
+  readArtifactFileChunks,
   malformedArtifact,
+  truncatedArtifact,
   type ArtifactEntry,
 } from "../resources/index.js";
 import {
   PositionalArtifactReader,
   type PositionalArtifactEntries,
 } from "./PositionalArtifactReader.js";
-import { readFileHandleChunks } from "../filesystem/readFileHandleChunks.js";
 import { readFileHandleRange } from "../filesystem/readFileHandleRange.js";
 import type { StableRegularFileDescriptor } from "../filesystem/RegularFile.js";
 
-/**
- * An MFT stream is its own content: the FILE records describe the source
- * volume, not members inside the stream, so header facts are attached to
- * the root occurrence.
- */
 export class NtfsMftArtifactReader extends PositionalArtifactReader<ArtifactFormatMetadata> {
   override readonly format = "ntfs-mft" as const;
 
@@ -59,14 +55,11 @@ export class NtfsMftArtifactReader extends PositionalArtifactReader<ArtifactForm
     const decoder = createMftDecoder(initial.size);
     if (!decoder.ok) throw this.#failure(decoder.error);
     if (initial.size > 0)
-      for await (const chunk of readFileHandleChunks(handle, {
-        end: initial.size - 1,
-        signal,
-        cancellationFailure: (reason) =>
-          new ArtifactReaderFailure("cancelled", "$MFT stream read cancelled", {
-            cause: reason,
-          }),
-      }) as AsyncIterable<Buffer>) {
+      for await (const chunk of readArtifactFileChunks(
+        handle,
+        { end: initial.size - 1, signal },
+        () => "$MFT stream read cancelled",
+      ) as AsyncIterable<Buffer>) {
         this.assertOpen(signal);
         const written = decoder.value.write(chunk);
         if (!written.ok) throw await this.#stableFailure(written.error, signal);
@@ -80,10 +73,6 @@ export class NtfsMftArtifactReader extends PositionalArtifactReader<ArtifactForm
     return image.value;
   }
 
-  /**
-   * A decoder failure blames the bytes only once the carrier is shown to be
-   * unchanged; a carrier that shrank or changed reports that instead.
-   */
   async #stableFailure(
     failure: RegionDecodeFailure,
     signal: AbortSignal | undefined,
@@ -93,6 +82,12 @@ export class NtfsMftArtifactReader extends PositionalArtifactReader<ArtifactForm
   }
 
   #failure(failure: RegionDecodeFailure): ArtifactReaderFailure {
+    if (failure.kind === "truncated")
+      return truncatedArtifact(
+        "ntfs-mft",
+        `$MFT stream is truncated: ${failure.message}`,
+        failure.extent,
+      );
     return failure.kind === "malformed"
       ? malformedArtifact(
           "ntfs-mft",

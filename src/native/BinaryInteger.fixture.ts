@@ -42,7 +42,21 @@ export const writeWord = (
   else write32(bytes, offset, Number(value), little);
 };
 
-/** Bind the fixture's buffer, word width and byte order. */
+export const writeWrappedWord: typeof writeWord = (
+  bytes,
+  offset,
+  value,
+  bits,
+  little,
+) =>
+  writeWord(
+    bytes,
+    offset,
+    bits === 64 ? value : Number(value) >>> 0,
+    bits,
+    little,
+  );
+
 export const integerWriter = (
   bytes: Buffer,
   bits: 32 | 64,
@@ -92,7 +106,6 @@ export const uint64LE = (value: number | bigint): Buffer => {
   return bytes;
 };
 
-/** Encode a nonnegative fixture integer as unsigned LEB128. */
 export const encodeUleb = (value: number | bigint): Buffer => {
   const bytes: number[] = [];
   let rest = BigInt(value);
@@ -103,4 +116,17 @@ export const encodeUleb = (value: number | bigint): Buffer => {
     bytes.push(byte);
   } while (rest !== 0n);
   return Buffer.from(bytes);
+};
+
+export const writeSleb = (
+  value: number,
+  emit: (byte: number) => void,
+): void => {
+  for (;;) {
+    const byte = value & 0x7f;
+    value >>= 7;
+    const complete = value === ((byte & 0x40) === 0 ? 0 : -1);
+    emit(complete ? byte : byte | 0x80);
+    if (complete) return;
+  }
 };
